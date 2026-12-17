@@ -27,3 +27,10 @@ npm run bridge
 ```
 
 橋接服務預設監聽 `http://127.0.0.1:47821`，辨識豆袋照片後會立即刪除暫存圖檔，不儲存照片本身。
+
+### 3. berth 部署（Windows 正式環境）
+
+- 專案 `brev`：`app`（本 Dockerfile）+ `postgres`（berth `create_database` 建立）→ http://app.brev.localhost，對外 https://brev.zeoxer.com（Cloudflare Access）
+- 設定放 `.env`（不進 git），`run_service` 用 `env_file` 讀入：`DATABASE_URL`、`CLAUDE_CODE_OAUTH_TOKEN`（`claude setup-token` 產生，比照 WokSide）
+- AI 辨識：容器裡裝了 Claude Code，伺服器用 `/api/ai/recognize-bean` 呼叫 `claude -p`；瀏覽器連不到本機 bridge（例如手機開網址）時前端會自動改走這條
+- 改完程式：`berth redeploy brev app`
