@@ -1,0 +1,23 @@
+{
+  "name": "Brev — 手沖咖啡紀錄",
+  "short_name": "Brev",
+  "description": "個人手沖咖啡豆單、分段計時、風味輪與評分紀錄簿",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "/app-icon.png",
+      "sizes": "252x252",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "268x268",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

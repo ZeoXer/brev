@@ -1,0 +1,453 @@
+/* Hallmark · v2.0.0 · genre: editorial · scope: app · theme: Editorial (by request) · dealt: 1/3, seed personal-specialty-pour-over-coffee-0c6e·7ecf2d82·2026-12-17·r0 · redesign: full */
+/* Hallmark · dropped onClick={() => onStartNewBrew()}, onClick={() => onStartNewBrew(bean.id)}, onClick={() => setExpandedId(isExpanded ? null, onClick={() => setMinRating(opt.val)}, onClick={() => { if (window.confirm('確定要刪除這筆沖煮紀 · unused BrewsView.tsx retired after merging into BeansView */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Editorial Theme Tokens (Hallmark — Crisp Newsprint & Printer's Forest Green) */
+    --surface: oklch(98.2% 0.005 152);
+    --surface-pure: oklch(99.5% 0.005 152);
+    --surface-low: oklch(95.2% 0.006 152);
+    --surface-high: oklch(91.5% 0.010 152);
+    --ink: oklch(14% 0.015 265);
+    --ink-2: oklch(26% 0.012 265);
+    --ink-muted: oklch(44% 0.012 260);
+    --stone: oklch(52% 0.010 260);
+    --primary: oklch(43% 0.128 152);
+    --on-primary: oklch(98.5% 0.003 106);
+    --accent: oklch(43% 0.128 152);
+    --accent-deep: oklch(35% 0.120 152);
+    --accent-ink: oklch(98.5% 0.003 106);
+    --accent-tint: color-mix(in oklab, oklch(43% 0.128 152) 12%, transparent);
+    --outline: oklch(85% 0.008 250);
+    --outline-strong: oklch(58% 0.012 260);
+    --logo-border: oklch(22% 0.012 265);
+    --backdrop: color-mix(in oklab, oklch(14% 0.015 265) 52%, transparent);
+    --success: oklch(43% 0.128 152);
+    --error: oklch(50% 0.185 25);
+
+    /* Pasted archival paper label on 3D coffee bags */
+    --bag-label-bg: oklch(99.5% 0.002 106);
+    --bag-label-border: oklch(84% 0.008 250);
+    --bag-label-ink: oklch(14% 0.015 265);
+    --bag-label-muted: oklch(44% 0.012 260);
+    --bag-label-chip: oklch(95.2% 0.006 152);
+    --bag-label-accent: oklch(43% 0.128 152);
+
+    /* 3D coffee bag pouch matte tones */
+    --bag-vl-front: oklch(95% 0.004 106);
+    --bag-vl-side: oklch(88% 0.006 106);
+    --bag-vl-zip: oklch(78% 0.008 106);
+    --bag-l-front: oklch(92% 0.010 152);
+    --bag-l-side: oklch(85% 0.014 152);
+    --bag-l-zip: oklch(74% 0.016 152);
+    --bag-lm-front: oklch(87% 0.012 240);
+    --bag-lm-side: oklch(79% 0.015 240);
+    --bag-lm-zip: oklch(68% 0.016 240);
+    --bag-m-front: oklch(78% 0.012 80);
+    --bag-m-side: oklch(69% 0.014 80);
+    --bag-m-zip: oklch(58% 0.014 80);
+    --bag-md-front: oklch(34% 0.016 260);
+    --bag-md-side: oklch(26% 0.014 260);
+    --bag-md-zip: oklch(20% 0.012 260);
+    --bag-d-front: oklch(22% 0.014 265);
+    --bag-d-side: oklch(16% 0.012 265);
+    --bag-d-zip: oklch(11% 0.010 265);
+
+    --chart-ink: oklch(14% 0.015 265);
+    --chart-muted: oklch(44% 0.012 260);
+    --chart-grid: oklch(85% 0.008 250);
+    --chart-paper: oklch(99.5% 0.005 152);
+    --chart-accent-text: oklch(35% 0.120 152);
+    --chart-accent-fill: color-mix(in oklab, oklch(43% 0.128 152) 20%, transparent);
+
+    --font-display: 'LXGW WenKai TC', 'Bricolage Grotesque', ui-sans-serif, sans-serif;
+    --font-body: 'LXGW WenKai TC', ui-serif, Georgia, serif;
+    --font-label: 'LXGW WenKai TC', ui-sans-serif, sans-serif;
+    --font-num: 'Bricolage Grotesque', 'LXGW WenKai TC', ui-sans-serif, sans-serif;
+    color-scheme: light;
+  }
+
+  [data-theme='dark'] {
+    --surface: oklch(14% 0.010 265);
+    --surface-pure: oklch(18.5% 0.010 265);
+    --surface-low: oklch(22% 0.012 165);
+    --surface-high: oklch(26% 0.014 165);
+    --ink: oklch(96% 0.005 106);
+    --ink-2: oklch(86% 0.006 106);
+    --ink-muted: oklch(70% 0.008 250);
+    --stone: oklch(62% 0.008 250);
+    --primary: oklch(64% 0.145 152);
+    --on-primary: oklch(13% 0.010 265);
+    --accent: oklch(64% 0.145 152);
+    --accent-deep: oklch(72% 0.140 152);
+    --accent-ink: oklch(13% 0.010 265);
+    --accent-tint: color-mix(in oklab, oklch(64% 0.145 152) 18%, transparent);
+    --outline: oklch(29% 0.010 265);
+    --outline-strong: oklch(45% 0.012 260);
+    --logo-border: oklch(38% 0.010 265);
+    --backdrop: color-mix(in oklab, oklch(8% 0.008 265) 72%, transparent);
+    --success: oklch(64% 0.145 152);
+    --error: oklch(72% 0.155 25);
+
+    --chart-ink: oklch(96% 0.005 106);
+    --chart-muted: oklch(70% 0.008 250);
+    --chart-grid: oklch(30% 0.010 265);
+    --chart-paper: oklch(18.5% 0.010 265);
+    --chart-accent-text: oklch(72% 0.140 152);
+    --chart-accent-fill: color-mix(in oklab, oklch(64% 0.145 152) 22%, transparent);
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-label);
+    font-size: 15px;
+    line-height: 1.65;
+    background-color: var(--surface);
+    color: var(--ink-2);
+    font-optical-sizing: auto;
+    position: relative;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  /* Subtle lightly-creased Japanese cotton paper backdrop */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url('/paper-texture.jpg');
+    background-size: 960px 960px;
+    background-repeat: repeat;
+    filter: contrast(1.75) brightness(1.02);
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+  }
+
+  [data-theme='dark'] body::before,
+  .dark body::before {
+    filter: invert(1) contrast(4.4) brightness(0.98);
+    mix-blend-mode: screen;
+    opacity: 0.3;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hide ugly native number input spin arrows */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-tint);
+    color: var(--ink);
+  }
+}
+
+.font-editorial-serif {
+  font-family: var(--font-body);
+}
+
+/* Tabular lining numerals */
+.font-mono-num {
+  font-family: var(--font-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.editorial-rule-heavy {
+  border-top: 4px solid var(--ink);
+}
+
+.editorial-well {
+  background-color: var(--surface-low);
+  border-top: 1px solid var(--outline-strong);
+}
+
+.editorial-ink-band {
+  background-color: var(--ink);
+  color: var(--surface);
+}
+
+.editorial-ink-band-muted {
+  color: color-mix(in oklab, var(--surface) 68%, transparent);
+}
+
+.editorial-ink-band-rule {
+  border-color: color-mix(in oklab, var(--surface) 18%, transparent);
+}
+
+/* Sharp square-thumb range slider matching Editorial's zero-radius rule */
+input[type='range'].coffee-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  border-radius: 0;
+  background: var(--outline-strong);
+  outline: none;
+}
+
+input[type='range'].coffee-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--accent);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+input[type='range'].coffee-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type='range'].coffee-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--accent);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-backdrop-in {
+  animation: modalBackdropIn 180ms ease-out forwards;
+}
+
+.modal-sheet-up {
+  animation: modalSheetUp 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes stepSlideForward {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stepSlideBackward {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.step-enter-forward {
+  animation: stepSlideForward 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.step-enter-backward {
+  animation: stepSlideBackward 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes paperBallBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45) rotate(-24deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06) rotate(-6deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.24, 1.14) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.0, 1.75) rotate(18deg);
+  }
+}
+
+.paper-ball-burst {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  pointer-events: none;
+  animation: paperBallBurst 420ms cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+@keyframes paperUnfold {
+  0% {
+    opacity: 0;
+    transform: scale(0.46) rotate(-7deg);
+    clip-path: polygon(
+      34% 26%,
+      54% 18%,
+      74% 30%,
+      78% 54%,
+      68% 76%,
+      46% 80%,
+      24% 68%,
+      22% 44%
+    );
+  }
+  28% {
+    opacity: 1;
+    transform: scale(0.76) rotate(3deg);
+    clip-path: polygon(
+      14% 10%,
+      52% 4%,
+      88% 14%,
+      94% 52%,
+      84% 90%,
+      48% 95%,
+      10% 86%,
+      6% 48%
+    );
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02) rotate(-0.8deg);
+    clip-path: polygon(
+      2% 1%,
+      50% 0%,
+      99% 2%,
+      100% 50%,
+      98% 99%,
+      50% 100%,
+      1% 98%,
+      0% 50%
+    );
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    clip-path: polygon(
+      0% 0%,
+      50% 0%,
+      100% 0%,
+      100% 50%,
+      100% 100%,
+      50% 100%,
+      0% 100%,
+      0% 50%
+    );
+  }
+}
+
+@keyframes paperContentFade {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.paper-unfold-in {
+  transform-origin: center center;
+  animation: paperUnfold 520ms cubic-bezier(0.2, 0.88, 0.3, 1.04) 170ms both;
+}
+
+.paper-unfold-in > * {
+  animation: paperContentFade 560ms ease-out 170ms both;
+}
+
+.paper-sheet-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.paper-sheet-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url('/paper-texture.jpg');
+  background-size: 640px 640px;
+  filter: contrast(2.2) brightness(1.02);
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+}
+
+[data-theme='dark'] .paper-sheet-surface::before,
+.dark .paper-sheet-surface::before {
+  filter: invert(1) contrast(4.2) brightness(0.96);
+  mix-blend-mode: screen;
+  opacity: 0.24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
