@@ -1,5 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import {
+  Button,
+  Chip,
+  Input,
+  Label,
+  Modal,
+  TextArea,
+  TextField,
+} from '@heroui/react';
 import {
   EquipmentItem,
   PourAction,
@@ -7,7 +16,7 @@ import {
   RecipeTemplate,
 } from '../types/coffee';
 import { formatSeconds } from '../services/aiBeanRecognition';
-import { EditorialSelect } from './EditorialControls';
+import { EditorialNumberStepper, EditorialSelect } from './EditorialControls';
 
 interface TemplateFormModalProps {
   title: string;
@@ -123,144 +132,126 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
     });
   };
 
-  const totalMins = Math.floor(totalTimeSeconds / 60);
-  const totalRemSecs = totalTimeSeconds % 60;
-
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--backdrop)] backdrop-blur-[1px] p-0 sm:p-4"
+    <Modal.Backdrop
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl max-h-[90vh] flex flex-col bg-[var(--surface-pure)] border-t-4 border-t-[var(--ink)] border-x border-b border-[var(--outline-strong)] text-[var(--ink)] overflow-hidden"
-      >
-        <header className="flex items-center justify-between px-6 py-4 border-b border-[var(--outline)] shrink-0">
-          <h2 className="text-lg font-semibold text-[var(--ink)]">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="關閉"
-            className="w-8 h-8 inline-flex items-center justify-center border border-[var(--outline)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+      <Modal.Container size="lg" scroll="inside">
+        <Modal.Dialog className="sm:max-w-xl max-h-[90vh]">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>{title}</Modal.Heading>
+          </Modal.Header>
+
+          <form
+            id="template-form"
+            onSubmit={handleSubmit}
+            className="flex flex-col min-h-0 flex-1 overflow-hidden"
           >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-        </header>
+            <Modal.Body className="flex flex-col gap-4 px-2 pt-1.5 pb-2">
+              <div className="space-y-3">
+                <TextField
+                  isRequired
+                  name="template-name"
+                  value={name}
+                  onChange={setName}
+                  fullWidth
+                >
+                  <Label>手法名稱</Label>
+                  <Input
+                    autoFocus
+                    placeholder="例如：V60 日常淺焙三段式"
+                  />
+                </TextField>
 
-        <form
-          onSubmit={handleSubmit}
-          className="overflow-y-auto px-6 py-5 flex flex-col gap-4"
-        >
-          <div className="space-y-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                手法名稱 *
-              </span>
-              <input
-                type="text"
-                required
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="例如：V60 日常淺焙三段式"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+                <TextField
+                  name="template-description"
+                  value={description}
+                  onChange={setDescription}
+                  fullWidth
+                >
+                  <Label>手法說明 / 敘述</Label>
+                  <TextArea
+                    rows={2}
+                    placeholder="記錄適用豆種、風味特色或研磨建議..."
+                  />
+                </TextField>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                手法說明 / 敘述
-              </span>
-              <textarea
-                rows={2}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="記錄適用豆種、風味特色或研磨建議..."
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
-
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                建議濾杯（選填，套用手法時會自動帶入）
-              </span>
-              <EditorialSelect
-                value={dripperName}
-                onChange={setDripperName}
-                options={[
-                  { value: '', label: '不指定濾杯' },
-                  ...drippers.map((d) => ({ value: d.name, label: d.name })),
-                  ...(dripperName &&
-                  !drippers.some((d) => d.name === dripperName)
-                    ? [{ value: dripperName, label: dripperName }]
-                    : []),
-                ]}
-                ariaLabel="建議濾杯"
-                size="sm"
-              />
-            </div>
-          </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-[var(--ink)]">
+                    建議濾杯（選填，套用手法時會自動帶入）
+                  </span>
+                  <EditorialSelect
+                    value={dripperName}
+                    onChange={setDripperName}
+                    options={[
+                      { value: '', label: '不指定濾杯' },
+                      ...drippers.map((d) => ({ value: d.name, label: d.name })),
+                      ...(dripperName &&
+                      !drippers.some((d) => d.name === dripperName)
+                        ? [{ value: dripperName, label: dripperName }]
+                        : []),
+                    ]}
+                    ariaLabel="建議濾杯"
+                    size="sm"
+                  />
+                </div>
+              </div>
 
           {/* Core numeric params */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-[var(--surface)] border border-[var(--outline)] p-2.5">
-              <label className="block text-[10px] text-[var(--ink-muted)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
                 粉重 (g)
-              </label>
-              <input
-                type="number"
-                step="0.5"
-                min="5"
+              </span>
+              <EditorialNumberStepper
                 value={coffeeGrams}
-                onChange={(e) => setCoffeeGrams(Number(e.target.value))}
-                className="w-full bg-transparent text-sm font-medium font-mono-num text-[var(--ink)] mt-0.5 focus:outline-none"
+                onChange={setCoffeeGrams}
+                min={5}
+                max={60}
+                sliderMax={40}
+                step={0.1}
+                unit="g"
+                ariaLabel="粉重"
+                size="sm"
+                fullWidth
               />
             </div>
-            <div className="bg-[var(--surface)] border border-[var(--outline)] p-2.5">
-              <label className="block text-[10px] text-[var(--ink-muted)]">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
                 水溫 (°C)
-              </label>
-              <input
-                type="number"
-                min="70"
-                max="100"
+              </span>
+              <EditorialNumberStepper
                 value={waterTempC}
-                onChange={(e) => setWaterTempC(Number(e.target.value))}
-                className="w-full bg-transparent text-sm font-medium font-mono-num text-[var(--ink)] mt-0.5 focus:outline-none"
+                onChange={setWaterTempC}
+                min={70}
+                max={100}
+                step={1}
+                unit="°C"
+                ariaLabel="水溫"
+                size="sm"
+                fullWidth
               />
             </div>
-            <div className="bg-[var(--surface)] border border-[var(--outline)] p-2.5">
-              <label className="block text-[10px] text-[var(--ink-muted)]">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
                 總時間
-              </label>
-              <div className="flex items-center gap-1 mt-0.5">
-                <input
-                  type="number"
-                  min={0}
-                  max={15}
-                  value={totalMins}
-                  onChange={(e) =>
-                    setTotalTimeSeconds(
-                      Math.max(0, Number(e.target.value)) * 60 + totalRemSecs
-                    )
-                  }
-                  className="w-8 bg-transparent text-sm font-medium font-mono-num text-[var(--ink)] focus:outline-none"
-                />
-                <span className="text-[10px] text-[var(--ink-muted)]">:</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={59}
-                  value={totalRemSecs}
-                  onChange={(e) =>
-                    setTotalTimeSeconds(
-                      totalMins * 60 +
-                        Math.min(59, Math.max(0, Number(e.target.value)))
-                    )
-                  }
-                  className="w-8 bg-transparent text-sm font-medium font-mono-num text-[var(--ink)] focus:outline-none"
-                />
-              </div>
+              </span>
+              <EditorialNumberStepper
+                value={totalTimeSeconds}
+                onChange={setTotalTimeSeconds}
+                min={30}
+                max={900}
+                sliderMax={360}
+                step={1}
+                formatValue={formatSeconds}
+                ariaLabel="總時間"
+                size="sm"
+                fullWidth
+              />
             </div>
           </div>
 
@@ -270,51 +261,23 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
               <span className="font-medium text-[var(--ink)]">
                 分段注水步驟 ({sortedSteps.length} 段)
               </span>
-              <span className="font-mono-num text-[11px] text-[var(--accent-deep)] font-medium">
-                總水量 {totalWaterGrams}ml · 1:{ratio}
-              </span>
+              <Chip size="sm" variant="soft" color="accent">
+                <Chip.Label className="font-mono-num">
+                  總水量 {totalWaterGrams}ml · 1:{ratio}
+                </Chip.Label>
+              </Chip>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {sortedSteps.map((st, idx) => (
                 <div
                   key={st.id}
-                  className="grid grid-cols-12 gap-1.5 items-center bg-[var(--surface)] border border-[var(--outline)] p-2"
+                  className="rounded-2xl bg-[var(--surface)] border border-[var(--outline)] p-3 flex flex-col gap-2.5"
                 >
-                  <div className="col-span-1 text-center font-mono-num text-[11px] text-[var(--ink-muted)]">
-                    0{idx + 1}
-                  </div>
-                  <div className="col-span-3 flex items-center gap-1">
-                    <input
-                      type="number"
-                      min="0"
-                      value={st.timeSeconds}
-                      onChange={(e) =>
-                        updateStep(st.id, {
-                          timeSeconds: Number(e.target.value),
-                        })
-                      }
-                      className="w-full px-1.5 py-1 bg-[var(--surface-pure)] border border-[var(--outline)] text-xs font-mono-num text-[var(--ink)]"
-                    />
-                    <span className="text-[9px] font-mono-num text-[var(--ink-muted)] shrink-0">
-                      {formatSeconds(st.timeSeconds)}
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-num text-xs font-bold text-[var(--accent-deep)] w-6 shrink-0">
+                      0{idx + 1}
                     </span>
-                  </div>
-                  <div className="col-span-3 flex items-center gap-1">
-                    <input
-                      type="number"
-                      min="0"
-                      value={st.targetWaterGrams}
-                      onChange={(e) =>
-                        updateStep(st.id, {
-                          targetWaterGrams: Number(e.target.value),
-                        })
-                      }
-                      className="w-full px-1.5 py-1 bg-[var(--surface-pure)] border border-[var(--outline)] text-xs font-mono-num text-[var(--ink)]"
-                    />
-                    <span className="text-[10px] text-[var(--ink-muted)]">g</span>
-                  </div>
-                  <div className="col-span-4">
                     <EditorialSelect
                       value={st.action}
                       onChange={(val) =>
@@ -328,48 +291,88 @@ export const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
                       }))}
                       ariaLabel="注水動作"
                       size="sm"
+                      className="flex-1"
                     />
-                  </div>
-                  <div className="col-span-1 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => removeStep(st.id)}
-                      className="p-1 text-[var(--ink-muted)] hover:text-[var(--error)] cursor-pointer"
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="ghost"
+                      onPress={() => removeStep(st.id)}
+                      aria-label="刪除分段"
+                      className="text-[var(--ink-muted)] hover:text-[var(--error)] shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        開始時間
+                      </span>
+                      <EditorialNumberStepper
+                        value={st.timeSeconds}
+                        onChange={(next) =>
+                          updateStep(st.id, { timeSeconds: next })
+                        }
+                        min={0}
+                        max={900}
+                        sliderMax={300}
+                        step={1}
+                        formatValue={formatSeconds}
+                        ariaLabel="開始時間"
+                        size="sm"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        累積水量
+                      </span>
+                      <EditorialNumberStepper
+                        value={st.targetWaterGrams}
+                        onChange={(next) =>
+                          updateStep(st.id, { targetWaterGrams: next })
+                        }
+                        min={0}
+                        max={1000}
+                        sliderMax={500}
+                        step={1}
+                        unit="g"
+                        ariaLabel="累積水量"
+                        size="sm"
+                        fullWidth
+                        valueClassName="text-[var(--accent-deep)]"
+                      />
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={addStep}
-              className="w-full py-2 border border-dashed border-[var(--outline-strong)] text-xs font-medium text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+            <Button
+              variant="outline"
+              size="sm"
+              fullWidth
+              onPress={addStep}
             >
               <Plus className="w-3.5 h-3.5" />
               新增一段注水
-            </button>
+            </Button>
           </div>
+            </Modal.Body>
 
-          <footer className="flex justify-end gap-2 pt-3 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-[var(--outline-strong)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-[var(--primary)] text-[var(--on-primary)] text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              {submitLabel}
-            </button>
-          </footer>
-        </form>
-      </div>
-    </div>
+            <Modal.Footer>
+              <Button variant="tertiary" onPress={onClose}>
+                取消
+              </Button>
+              <Button type="submit" variant="primary">
+                {submitLabel}
+              </Button>
+            </Modal.Footer>
+          </form>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 };

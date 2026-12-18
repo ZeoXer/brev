@@ -1,15 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookmarkPlus,
-  Check,
   FileText,
-  Info,
-  Minus,
   Plus,
   Star,
   Trash2,
   X,
 } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  Card,
+  Chip,
+  Input,
+  Label,
+  Slider,
+  TextArea,
+  TextField,
+  toast as heroToast,
+} from '@heroui/react';
 import {
   BrewLog,
   CoffeeBean,
@@ -157,7 +166,6 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
   });
   const [overallScore, setOverallScore] = useState(4.2);
   const [notes, setNotes] = useState('');
-  const [toast, setToast] = useState<string | null>(null);
   const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
 
   useEffect(() => {
@@ -165,8 +173,7 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
   }, [preselectedBeanId]);
 
   const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2400);
+    heroToast.success(msg);
   };
 
   const selectedBean = beans.find((b) => b.id === beanId);
@@ -294,30 +301,24 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="max-w-[920px] mx-auto flex flex-col gap-6 pb-10">
-      {toast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] border border-[var(--ink)] text-sm font-medium flex items-center gap-2">
-          <Check className="w-4 h-4" />
-          {toast}
-        </div>
-      )}
-
       {/* Editorial Header & Linear 4-Step Progress Bar */}
       <header className="editorial-rule-heavy pt-5 flex flex-col gap-5 pb-6 border-b border-[var(--outline)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-4xl font-extrabold text-[var(--ink)]">
             開始沖煮
           </h1>
-          <button
-            type="button"
-            onClick={() => setIsSpecOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 border border-[var(--ink)] bg-[var(--surface-pure)] text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-low)] active:scale-[0.98] transition-colors transition-transform cursor-pointer"
+          <Button
+            variant="secondary"
+            onPress={() => setIsSpecOpen(true)}
           >
             <FileText className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
             <span>沖煮規格表</span>
-            <span className="font-mono-num text-xs text-[var(--accent-deep)]">
-              0{currentStep}/04
-            </span>
-          </button>
+            <Chip size="sm" variant="soft" color="accent">
+              <Chip.Label className="font-mono-num">
+                0{currentStep}/04
+              </Chip.Label>
+            </Chip>
+          </Button>
         </div>
 
         <nav aria-label="沖煮步驟進度" className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -355,8 +356,8 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
         </nav>
       </header>
 
-      {/* Animated Step Transition Stage */}
-      <div className="overflow-x-clip">
+      {/* Animated Step Transition Stage (padded so outer rings never clip) */}
+      <div className="overflow-x-clip -mx-2 px-2 py-1">
         <div
           key={currentStep}
           className={`flex flex-col gap-6 ${
@@ -373,13 +374,14 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
               <label className="text-sm font-semibold text-[var(--ink)]">
                 選擇咖啡豆
               </label>
-              <button
-                type="button"
-                onClick={onOpenAddBean}
-                className="text-sm font-semibold text-[var(--accent-deep)] hover:underline cursor-pointer"
+              <Button
+                size="sm"
+                variant="ghost"
+                onPress={onOpenAddBean}
+                className="text-[var(--accent-deep)]"
               >
                 + 新增豆子
-              </button>
+              </Button>
             </div>
 
             <EditorialSelect
@@ -392,7 +394,7 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
             />
 
             {selectedBean && (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 px-4 py-3 border border-[var(--outline)] bg-[var(--surface-pure)] font-mono-num text-sm text-[var(--ink-muted)]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 px-4 py-3 rounded-2xl border border-[var(--outline)] bg-[var(--surface-pure)] font-mono-num text-sm text-[var(--ink-muted)]">
                 <span className="text-[var(--ink)] font-medium">{selectedBean.roaster}</span>
                 <span>
                   {selectedBean.process} · {selectedBean.roastLevel}
@@ -415,41 +417,41 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
               {templates.map((tpl) => {
                 const isSelected = templateUsed === tpl.name;
                 return (
-                  <button
+                  <Card
                     key={tpl.id}
-                    type="button"
+                    variant={isSelected ? 'secondary' : 'default'}
                     onClick={() => handleApplyTemplate(tpl)}
-                    className={`p-4 border text-left flex flex-col gap-2 transition-colors cursor-pointer ${
+                    className={`cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-[var(--surface-low)] border-[var(--accent)] border-t-[3px]'
-                        : 'bg-[var(--surface-pure)]/70 border-[var(--outline)] hover:border-[var(--outline-strong)] hover:bg-[var(--surface-low)]/50'
+                        ? 'ring-2 ring-[var(--accent)]'
+                        : 'hover:ring-1 hover:ring-[var(--outline-strong)]'
                     }`}
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[15px] font-bold text-[var(--ink)]">
-                        {tpl.name}
-                      </span>
-                      <span className="font-mono-num text-xs font-medium text-[var(--accent-deep)] shrink-0">
-                        {tpl.coffeeGrams}g:{tpl.totalWaterGrams}ml
-                      </span>
-                    </div>
-                    <p className="font-editorial-serif text-[13px] text-[var(--ink-muted)] leading-relaxed line-clamp-2">
-                      {tpl.description}
-                    </p>
-                  </button>
+                    <Card.Header className="gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2 w-full">
+                        <Card.Title className="text-[15px] font-bold">
+                          {tpl.name}
+                        </Card.Title>
+                        <Chip size="sm" variant="soft" color="accent" className="shrink-0">
+                          <Chip.Label className="font-mono-num">
+                            {tpl.coffeeGrams}g:{tpl.totalWaterGrams}ml
+                          </Chip.Label>
+                        </Chip>
+                      </div>
+                      <Card.Description className="font-editorial-serif text-[13px] leading-relaxed line-clamp-2">
+                        {tpl.description}
+                      </Card.Description>
+                    </Card.Header>
+                  </Card>
                 );
               })}
             </div>
           </div>
 
           <div className="flex justify-end pt-4 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={() => goStep(2)}
-              className="px-6 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform cursor-pointer"
-            >
+            <Button variant="primary" onPress={() => goStep(2)}>
               下一步：器具與參數
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -470,12 +472,11 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                       磨豆機與刻度
                     </h2>
                   </div>
-                  <input
-                    type="text"
+                  <Input
                     value={grinderName}
                     onChange={(e) => setGrinderName(e.target.value)}
                     aria-label="磨豆機型號"
-                    className="w-44 px-3 py-1.5 bg-[var(--surface)] border border-[var(--outline-strong)] font-mono-num text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                    className="w-44 font-mono-num text-xs"
                   />
                 </div>
                 {grinders.length > 0 && (
@@ -483,18 +484,14 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                     {grinders.map((g) => {
                       const active = grinderName === g.name;
                       return (
-                        <button
+                        <Button
                           key={g.id}
-                          type="button"
-                          onClick={() => handleSelectGrinder(g)}
-                          className={`px-2.5 py-1 border text-xs font-medium transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[var(--primary)] text-[var(--on-primary)] border-[var(--primary)]'
-                              : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--outline)] hover:border-[var(--outline-strong)]'
-                          }`}
+                          size="sm"
+                          variant={active ? 'primary' : 'secondary'}
+                          onPress={() => handleSelectGrinder(g)}
                         >
                           {g.name}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -523,12 +520,11 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
               </div>
 
               <div className="space-y-3">
-                <input
-                  type="text"
+                <Input
                   value={dripperName}
                   onChange={(e) => setDripperName(e.target.value)}
                   placeholder="輸入或選擇濾杯"
-                  className="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                  fullWidth
                 />
 
                 {drippers.length > 0 && (
@@ -536,18 +532,14 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                     {drippers.map((d) => {
                       const active = dripperName === d.name;
                       return (
-                        <button
+                        <Button
                           key={d.id}
-                          type="button"
-                          onClick={() => setDripperName(d.name)}
-                          className={`px-3 py-1.5 border text-sm font-medium transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[var(--primary)] text-[var(--on-primary)] border-[var(--primary)]'
-                              : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--outline)] hover:border-[var(--outline-strong)]'
-                          }`}
+                          size="sm"
+                          variant={active ? 'primary' : 'secondary'}
+                          onPress={() => setDripperName(d.name)}
                         >
                           {d.name}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -560,7 +552,7 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
             </article>
 
             {/* Bean Weight Section */}
-            <article className="border-b md:border-r border-[var(--outline)] py-5 md:pr-6 flex items-center justify-between gap-4">
+            <article className="border-b md:border-r border-[var(--outline)] py-5 md:pr-6 flex flex-col gap-3">
               <div className="flex items-center gap-3.5">
                 <BeanWeightIllustration className="w-10 h-10 text-[var(--ink)] shrink-0" />
                 <div>
@@ -577,15 +569,16 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                 onChange={setCoffeeGrams}
                 min={5}
                 max={60}
-                step={0.5}
+                sliderMax={40}
+                step={0.1}
                 unit="g"
                 ariaLabel="咖啡豆粉重"
-                widthClass="w-14"
+                fullWidth
               />
             </article>
 
             {/* Water Temperature Section */}
-            <article className="border-b border-[var(--outline)] py-5 md:pl-6 flex items-center justify-between gap-4">
+            <article className="border-b border-[var(--outline)] py-5 md:pl-6 flex flex-col gap-3">
               <div className="flex items-center gap-3.5">
                 <WaterTempIllustration
                   tempC={waterTempC}
@@ -608,26 +601,18 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                 step={1}
                 unit="°C"
                 ariaLabel="沖煮水溫"
-                widthClass="w-12"
+                fullWidth
               />
             </article>
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={() => goStep(1)}
-              className="px-5 py-2.5 border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-            >
+            <Button variant="secondary" onPress={() => goStep(1)}>
               上一步
-            </button>
-            <button
-              type="button"
-              onClick={() => goStep(3)}
-              className="px-6 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform cursor-pointer"
-            >
+            </Button>
+            <Button variant="primary" onPress={() => goStep(3)}>
               下一步：分段注水
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -637,35 +622,22 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
         <section className="flex flex-col gap-6">
           {/* Telemetry Summary Strip (Unboxed Hairline Row) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 border-t-2 border-[var(--ink)] border-b border-[var(--outline)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--outline)]">
-            <div className="py-4 sm:pr-4 flex items-center justify-between gap-2">
+            <div className="py-4 sm:pr-4 flex flex-col gap-2">
               <span className="text-sm font-medium text-[var(--ink-muted)]">
                 總萃取時間
               </span>
-              <div className="inline-flex items-stretch border border-[var(--outline-strong)] bg-[var(--surface)]">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTotalTimeSeconds((prev) => Math.max(30, prev - 5))
-                  }
-                  aria-label="減少總萃取時間 5 秒"
-                  className="w-9 h-9 flex items-center justify-center border-r border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                >
-                  <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                </button>
-                <span className="px-3 flex items-center justify-center bg-[var(--surface-pure)] font-mono-num text-base font-bold text-[var(--ink)] min-w-[64px]">
-                  {formatSeconds(totalTimeSeconds)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTotalTimeSeconds((prev) => Math.min(900, prev + 5))
-                  }
-                  aria-label="增加總萃取時間 5 秒"
-                  className="w-9 h-9 flex items-center justify-center border-l border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                </button>
-              </div>
+              <EditorialNumberStepper
+                value={totalTimeSeconds}
+                onChange={setTotalTimeSeconds}
+                min={30}
+                max={900}
+                sliderMax={360}
+                step={1}
+                formatValue={formatSeconds}
+                ariaLabel="總萃取時間"
+                size="sm"
+                fullWidth
+              />
             </div>
 
             <div className="py-4 sm:px-4 flex items-center justify-between">
@@ -712,22 +684,22 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                   分段注水明細
                 </h2>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleAddManualStep}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--outline)] text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onPress={handleAddManualStep}
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="w-3.5 h-3.5" />
                     新增分段
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsSaveTemplateOpen(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--outline-strong)] text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onPress={() => setIsSaveTemplateOpen(true)}
                   >
-                    <BookmarkPlus className="w-3 h-3 text-[var(--accent)]" />
+                    <BookmarkPlus className="w-3.5 h-3.5 text-[var(--accent)]" />
                     存為手法模板
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -735,7 +707,7 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                 {sortedSteps.map((step, idx) => (
                   <div
                     key={step.id}
-                    className="p-3.5 border border-[var(--outline)] bg-[var(--surface-pure)] flex flex-col gap-3"
+                    className="p-3.5 rounded-2xl border border-[var(--outline)] bg-[var(--surface-pure)] shadow-2xs flex flex-col gap-3"
                   >
                     {/* Top Row: Index + Action + Delete */}
                     <div className="flex items-center gap-2.5">
@@ -754,92 +726,57 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                         size="sm"
                         className="flex-1"
                       />
-                      <button
-                        type="button"
-                        onClick={() => removeStep(step.id)}
-                        className="w-8 h-8 inline-flex items-center justify-center border border-[var(--outline)] text-[var(--ink-muted)] hover:text-[var(--error)] hover:border-[var(--error)] transition-colors cursor-pointer shrink-0"
+                      <Button
+                        isIconOnly
+                        size="sm"
+                        variant="ghost"
+                        onPress={() => removeStep(step.id)}
+                        className="text-[var(--ink-muted)] hover:text-[var(--error)] shrink-0"
                         aria-label="刪除分段"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </Button>
                     </div>
 
-                    {/* Bottom Row: Tactile Time (±5s) & Cumulative Water (±5g) Steppers */}
-                    <div className="grid grid-cols-2 gap-3">
+                    {/* Bottom Row: Precision Time (±1s) & Cumulative Water (±1g) Sliders + Steppers */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1">
                         <span className="text-xs text-[var(--ink-muted)]">
-                          開始時間（±5秒）
+                          開始時間
                         </span>
-                        <div className="flex items-stretch border border-[var(--outline-strong)] bg-[var(--surface)]">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(step.id, {
-                                timeSeconds: Math.max(0, step.timeSeconds - 5),
-                              })
-                            }
-                            aria-label="減少時間 5 秒"
-                            className="w-10 h-10 flex items-center justify-center border-r border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                          >
-                            <Minus className="w-4 h-4" strokeWidth={1.75} />
-                          </button>
-                          <span className="flex-1 flex items-center justify-center bg-[var(--surface-pure)] font-mono-num text-base font-bold text-[var(--ink)]">
-                            {formatSeconds(step.timeSeconds)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(step.id, {
-                                timeSeconds: Math.min(900, step.timeSeconds + 5),
-                              })
-                            }
-                            aria-label="增加時間 5 秒"
-                            className="w-10 h-10 flex items-center justify-center border-l border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                          >
-                            <Plus className="w-4 h-4" strokeWidth={1.75} />
-                          </button>
-                        </div>
+                        <EditorialNumberStepper
+                          value={step.timeSeconds}
+                          onChange={(next) =>
+                            updateStep(step.id, { timeSeconds: next })
+                          }
+                          min={0}
+                          max={900}
+                          sliderMax={300}
+                          step={1}
+                          formatValue={formatSeconds}
+                          ariaLabel="開始時間"
+                          fullWidth
+                        />
                       </div>
 
                       <div className="flex flex-col gap-1">
                         <span className="text-xs text-[var(--ink-muted)]">
-                          累積水量（±5g）
+                          累積水量
                         </span>
-                        <div className="flex items-stretch border border-[var(--outline-strong)] bg-[var(--surface)]">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(step.id, {
-                                targetWaterGrams: Math.max(
-                                  0,
-                                  step.targetWaterGrams - 5
-                                ),
-                              })
-                            }
-                            aria-label="減少水量 5 克"
-                            className="w-10 h-10 flex items-center justify-center border-r border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                          >
-                            <Minus className="w-4 h-4" strokeWidth={1.75} />
-                          </button>
-                          <span className="flex-1 flex items-center justify-center bg-[var(--surface-pure)] font-mono-num text-base font-bold text-[var(--accent-deep)]">
-                            {step.targetWaterGrams}g
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(step.id, {
-                                targetWaterGrams: Math.min(
-                                  1000,
-                                  step.targetWaterGrams + 5
-                                ),
-                              })
-                            }
-                            aria-label="增加水量 5 克"
-                            className="w-10 h-10 flex items-center justify-center border-l border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-                          >
-                            <Plus className="w-4 h-4" strokeWidth={1.75} />
-                          </button>
-                        </div>
+                        <EditorialNumberStepper
+                          value={step.targetWaterGrams}
+                          onChange={(next) =>
+                            updateStep(step.id, { targetWaterGrams: next })
+                          }
+                          min={0}
+                          max={1000}
+                          sliderMax={500}
+                          step={1}
+                          unit="g"
+                          ariaLabel="累積水量"
+                          fullWidth
+                          valueClassName="text-[var(--accent-deep)]"
+                        />
                       </div>
                     </div>
                   </div>
@@ -849,20 +786,12 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={() => goStep(2)}
-              className="px-5 py-2.5 border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-            >
+            <Button variant="secondary" onPress={() => goStep(2)}>
               上一步
-            </button>
-            <button
-              type="button"
-              onClick={() => goStep(4)}
-              className="px-6 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform cursor-pointer"
-            >
+            </Button>
+            <Button variant="primary" onPress={() => goStep(4)}>
               下一步：風味與評分
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -909,20 +838,28 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
                         </span>
                       </div>
                     </div>
-                    <input
-                      type="range"
-                      min={1}
-                      max={5}
+                    <Slider
+                      aria-label={field.label}
+                      minValue={1}
+                      maxValue={5}
                       step={1}
                       value={ratings[field.key]}
-                      onChange={(e) =>
-                        setRatings((prev) => ({
-                          ...prev,
-                          [field.key]: Number(e.target.value),
-                        }))
-                      }
-                      className="w-full coffee-slider"
-                    />
+                      onChange={(nextVal) => {
+                        if (typeof nextVal === 'number') {
+                          setRatings((prev) => ({
+                            ...prev,
+                            [field.key]: nextVal,
+                          }));
+                        }
+                      }}
+                      className="w-full"
+                    >
+                      <Slider.Track>
+                        <Slider.Fill />
+                        <Slider.Steps />
+                        <Slider.Thumb />
+                      </Slider.Track>
+                    </Slider>
                   </div>
                 ))}
               </div>
@@ -944,76 +881,79 @@ export const NewBrewView: React.FC<NewBrewViewProps> = ({
               </span>
             </div>
 
-            <div className="space-y-1.5">
-              <input
-                type="range"
-                min={1}
-                max={5}
-                step={0.1}
-                value={overallScore}
-                onChange={(e) => setOverallScore(Number(e.target.value))}
-                className="w-full coffee-slider"
-              />
-              <div className="flex justify-between font-mono-num text-[10px] text-[var(--ink-muted)]">
-                <span>1.0</span>
-                <span>2.0</span>
-                <span>3.0</span>
-                <span>4.0</span>
-                <span>5.0</span>
-              </div>
-            </div>
+            <Slider
+              aria-label="最終評分"
+              minValue={1}
+              maxValue={5}
+              step={0.1}
+              value={overallScore}
+              onChange={(nextVal) => {
+                if (typeof nextVal === 'number') {
+                  setOverallScore(nextVal);
+                }
+              }}
+              className="w-full"
+            >
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+              <Slider.Marks>
+                <Slider.Mark value={1}>1.0</Slider.Mark>
+                <Slider.Mark value={2}>2.0</Slider.Mark>
+                <Slider.Mark value={3}>3.0</Slider.Mark>
+                <Slider.Mark value={4}>4.0</Slider.Mark>
+                <Slider.Mark value={5}>5.0</Slider.Mark>
+              </Slider.Marks>
+            </Slider>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                杯測筆記
-              </span>
-              <textarea
+            <TextField
+              name="cupping-notes"
+              value={notes}
+              onChange={setNotes}
+              fullWidth
+            >
+              <Label>杯測筆記</Label>
+              <TextArea
                 rows={3}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
                 placeholder="記錄乾香、酸甜變化、降溫後的尾韻表現..."
-                className="w-full px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--outline-strong)] font-editorial-serif text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink)]"
+                className="font-editorial-serif"
               />
-            </label>
+            </TextField>
 
             {selectedBean && (
-              <p className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                <Info className="w-4 h-4 text-[var(--accent)] shrink-0" strokeWidth={1.5} />
-                <span>
-                  儲存此筆紀錄後，將自動從「
-                  <strong className="text-[var(--ink)]">{selectedBean.name}</strong>
-                  」扣除{' '}
-                  <strong className="font-mono-num text-[var(--accent-deep)]">
-                    {coffeeGrams}g
-                  </strong>{' '}
-                  剩餘豆重（剩餘約{' '}
-                  <strong className="font-mono-num text-[var(--ink)]">
-                    {Math.max(
-                      0,
-                      Number((selectedBean.remainingGrams - coffeeGrams).toFixed(1))
-                    )}
-                    g
-                  </strong>
-                  ）。
-                </span>
-              </p>
+              <Alert status="accent">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Description className="text-xs">
+                    儲存此筆紀錄後，將自動從「
+                    <strong className="text-[var(--ink)]">{selectedBean.name}</strong>
+                    」扣除{' '}
+                    <strong className="font-mono-num text-[var(--accent-deep)]">
+                      {coffeeGrams}g
+                    </strong>{' '}
+                    剩餘豆重（剩餘約{' '}
+                    <strong className="font-mono-num text-[var(--ink)]">
+                      {Math.max(
+                        0,
+                        Number((selectedBean.remainingGrams - coffeeGrams).toFixed(1))
+                      )}
+                      g
+                    </strong>
+                    ）。
+                  </Alert.Description>
+                </Alert.Content>
+              </Alert>
             )}
           </article>
 
           <div className="flex items-center justify-between pt-4 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={() => goStep(3)}
-              className="px-5 py-2.5 border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-            >
+            <Button variant="secondary" onPress={() => goStep(3)}>
               上一步
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform cursor-pointer"
-            >
+            </Button>
+            <Button type="submit" variant="primary">
               儲存沖煮紀錄
-            </button>
+            </Button>
           </div>
         </section>
       )}

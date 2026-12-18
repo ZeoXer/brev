@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Moon, Plus, Sun } from 'lucide-react';
+import { Button, Chip, Tabs, Toast } from '@heroui/react';
 import { AppTab, CoffeeBean } from './types/coffee';
 import { useCoffeeStore } from './store/useCoffeeStore';
 import { BeansView } from './components/BeansView';
@@ -75,6 +76,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-transparent text-[var(--ink)] flex flex-col md:flex-row">
+      <Toast.Provider placement="top" />
       {/* Desktop Left Sidebar */}
       <aside className="hidden md:flex md:w-[236px] shrink-0 flex-col justify-between border-r border-[var(--outline)] bg-transparent p-6 min-h-screen sticky top-0 self-start">
         <div className="flex flex-col gap-8">
@@ -102,10 +104,10 @@ export function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 border-l-[3px] text-[15px] transition-colors duration-150 cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] transition-colors duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-[var(--surface-low)] border-[var(--accent)] text-[var(--ink)] font-semibold'
-                      : 'border-transparent text-[var(--ink-muted)] font-medium hover:text-[var(--ink)] hover:bg-[var(--surface-low)]/60'
+                      ? 'bg-[var(--surface-low)] text-[var(--ink)] font-semibold shadow-2xs'
+                      : 'text-[var(--ink-muted)] font-medium hover:text-[var(--ink)] hover:bg-[var(--surface-low)]/60'
                   }`}
                 >
                   <Icon
@@ -122,50 +124,46 @@ export function App() {
 
         {/* Footer: Light/Dark Theme Switch */}
         <div className="flex flex-col gap-3 pt-4 border-t border-[var(--outline)]">
-          <div
-            role="group"
-            aria-label="深淺色模式"
-            className="grid grid-cols-2 border border-[var(--outline-strong)] bg-[var(--surface-pure)]"
+          <Tabs
+            selectedKey={theme}
+            onSelectionChange={(key) => setTheme(String(key) as 'light' | 'dark')}
+            className="w-full"
           >
-            <button
-              type="button"
-              onClick={() => setTheme('light')}
-              className={`flex items-center justify-center gap-1.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                theme === 'light'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <Sun className="w-4 h-4" strokeWidth={1.6} />
-              <span>淺色</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('dark')}
-              className={`flex items-center justify-center gap-1.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                theme === 'dark'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <Moon className="w-4 h-4" strokeWidth={1.6} />
-              <span>深色</span>
-            </button>
-          </div>
-          <p className="font-mono-num text-xs text-[var(--ink-muted)] flex items-center gap-2">
+            <Tabs.ListContainer>
+              <Tabs.List aria-label="深淺色模式" className="w-full">
+                <Tabs.Tab id="light" className="flex-1 gap-1.5">
+                  <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>淺色</span>
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                <Tabs.Tab id="dark" className="flex-1 gap-1.5">
+                  <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>深色</span>
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
+
+          <Chip
+            size="sm"
+            variant="soft"
+            color={store.storageMode === 'postgres' ? 'success' : 'default'}
+            className="self-start"
+          >
             <span
-              className={`inline-block w-2 h-2 ${
+              className={`inline-block w-1.5 h-1.5 rounded-full ${
                 store.storageMode === 'postgres'
                   ? 'bg-[var(--success)]'
                   : 'bg-[var(--stone)]'
               }`}
             />
-            <span>
+            <Chip.Label className="font-mono-num text-xs">
               {store.storageMode === 'postgres'
                 ? 'PostgreSQL 已連線'
                 : '本機快取模式'}
-            </span>
-          </p>
+            </Chip.Label>
+          </Chip>
         </div>
       </aside>
 
@@ -185,28 +183,25 @@ export function App() {
         </button>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          <Button
+            isIconOnly
+            size="sm"
+            variant="secondary"
+            onPress={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
             aria-label="切換深淺色模式"
-            className="w-8 h-8 inline-flex items-center justify-center border border-[var(--outline-strong)] text-[var(--ink)] cursor-pointer"
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4" strokeWidth={1.5} />
+              <Sun className="w-4 h-4" strokeWidth={1.6} />
             ) : (
-              <Moon className="w-4 h-4" strokeWidth={1.5} />
+              <Moon className="w-4 h-4" strokeWidth={1.6} />
             )}
-          </button>
+          </Button>
 
           {activeTab === 'beans' && (
-            <button
-              type="button"
-              onClick={openAddBean}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-medium cursor-pointer"
-            >
-              <Plus className="w-4 h-4" strokeWidth={1.75} />
+            <Button size="sm" variant="primary" onPress={openAddBean}>
+              <Plus className="w-4 h-4" strokeWidth={2} />
               <span>新增</span>
-            </button>
+            </Button>
           )}
         </div>
       </header>

@@ -1,32 +1,44 @@
 /* Hallmark · v2.0.0 · genre: editorial · scope: app · theme: Editorial (by request) · dealt: 1/3, seed personal-specialty-pour-over-coffee-0c6e·7ecf2d82·2026-12-17·r0 · redesign: full */
 /* Hallmark · dropped onClick={() => onStartNewBrew()}, onClick={() => onStartNewBrew(bean.id)}, onClick={() => setExpandedId(isExpanded ? null, onClick={() => setMinRating(opt.val)}, onClick={() => { if (window.confirm('確定要刪除這筆沖煮紀 · unused BrewsView.tsx retired after merging into BeansView */
 @import "tailwindcss";
+@import "@heroui/styles";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    /* Editorial Theme Tokens (Hallmark — Crisp Newsprint & Printer's Forest Green) */
-    --surface: oklch(98.2% 0.005 152);
-    --surface-pure: oklch(99.5% 0.005 152);
-    --surface-low: oklch(95.2% 0.006 152);
-    --surface-high: oklch(91.5% 0.010 152);
-    --ink: oklch(14% 0.015 265);
-    --ink-2: oklch(26% 0.012 265);
-    --ink-muted: oklch(44% 0.012 260);
-    --stone: oklch(52% 0.010 260);
-    --primary: oklch(43% 0.128 152);
-    --on-primary: oklch(98.5% 0.003 106);
-    --accent: oklch(43% 0.128 152);
-    --accent-deep: oklch(35% 0.120 152);
-    --accent-ink: oklch(98.5% 0.003 106);
-    --accent-tint: color-mix(in oklab, oklch(43% 0.128 152) 12%, transparent);
-    --outline: oklch(85% 0.008 250);
-    --outline-strong: oklch(58% 0.012 260);
-    --logo-border: oklch(22% 0.012 265);
-    --backdrop: color-mix(in oklab, oklch(14% 0.015 265) 52%, transparent);
-    --success: oklch(43% 0.128 152);
-    --error: oklch(50% 0.185 25);
+    /* HeroUI v3 semantic theme tokens aligned with Forest Green & V60 Cotton Paper palette */
+    --background: oklch(97.2% 0.007 85);
+    --foreground: oklch(18% 0.014 75);
+    --surface: oklch(99.2% 0.004 85);
+    --surface-secondary: oklch(94.8% 0.008 85);
+    --surface-tertiary: oklch(91.2% 0.010 85);
+    --muted: oklch(45% 0.012 75);
+    --border: oklch(85% 0.010 85);
+    --focus: oklch(43% 0.122 152);
+    --accent: oklch(43% 0.122 152);
+    --accent-foreground: oklch(98.5% 0.004 85);
+    --success: oklch(43% 0.122 152);
+    --danger: oklch(50% 0.170 25);
+
+    /* Editorial Theme Tokens (Preserved for custom visuals & charts) */
+    --surface-pure: oklch(99.2% 0.004 85);
+    --surface-low: oklch(94.8% 0.008 85);
+    --surface-high: oklch(91.2% 0.010 85);
+    --ink: oklch(18% 0.014 75);
+    --ink-2: oklch(28% 0.012 75);
+    --ink-muted: oklch(45% 0.012 75);
+    --stone: oklch(54% 0.010 75);
+    --primary: oklch(43% 0.122 152);
+    --on-primary: oklch(98.5% 0.004 85);
+    --accent-deep: oklch(35% 0.115 152);
+    --accent-ink: oklch(98.5% 0.004 85);
+    --accent-tint: color-mix(in oklab, oklch(43% 0.122 152) 12%, transparent);
+    --outline: oklch(85% 0.010 85);
+    --outline-strong: oklch(60% 0.012 80);
+    --logo-border: oklch(24% 0.012 75);
+    --backdrop: color-mix(in oklab, oklch(14% 0.012 75) 48%, transparent);
+    --error: oklch(50% 0.170 25);
 
     /* Pasted archival paper label on 3D coffee bags */
     --bag-label-bg: oklch(99.5% 0.002 106);
@@ -70,34 +82,50 @@
     color-scheme: light;
   }
 
-  [data-theme='dark'] {
-    --surface: oklch(14% 0.010 265);
-    --surface-pure: oklch(18.5% 0.010 265);
-    --surface-low: oklch(22% 0.012 165);
-    --surface-high: oklch(26% 0.014 165);
-    --ink: oklch(96% 0.005 106);
-    --ink-2: oklch(86% 0.006 106);
-    --ink-muted: oklch(70% 0.008 250);
-    --stone: oklch(62% 0.008 250);
-    --primary: oklch(64% 0.145 152);
-    --on-primary: oklch(13% 0.010 265);
-    --accent: oklch(64% 0.145 152);
-    --accent-deep: oklch(72% 0.140 152);
-    --accent-ink: oklch(13% 0.010 265);
-    --accent-tint: color-mix(in oklab, oklch(64% 0.145 152) 18%, transparent);
-    --outline: oklch(29% 0.010 265);
-    --outline-strong: oklch(45% 0.012 260);
-    --logo-border: oklch(38% 0.010 265);
-    --backdrop: color-mix(in oklab, oklch(8% 0.008 265) 72%, transparent);
-    --success: oklch(64% 0.145 152);
-    --error: oklch(72% 0.155 25);
+  [data-theme='dark'],
+  .dark {
+    /* Warm Espresso Charcoal Dark Mode — soft, low-glare contrast */
+    --background: oklch(20% 0.012 75);
+    --foreground: oklch(88% 0.012 85);
+    --surface: oklch(24.5% 0.012 75);
+    --surface-secondary: oklch(28.5% 0.013 78);
+    --surface-tertiary: oklch(32.5% 0.014 80);
+    --default: oklch(29% 0.012 75);
+    --default-foreground: oklch(86% 0.010 85);
+    --field-background: oklch(23% 0.012 75);
+    --overlay: oklch(24% 0.012 75);
+    --muted: oklch(64% 0.010 80);
+    --border: oklch(33% 0.012 75);
+    --focus: oklch(62% 0.105 152);
+    --accent: oklch(62% 0.105 152);
+    --accent-foreground: oklch(16% 0.010 152);
+    --success: oklch(62% 0.105 152);
+    --danger: oklch(67% 0.125 25);
 
-    --chart-ink: oklch(96% 0.005 106);
-    --chart-muted: oklch(70% 0.008 250);
-    --chart-grid: oklch(30% 0.010 265);
-    --chart-paper: oklch(18.5% 0.010 265);
-    --chart-accent-text: oklch(72% 0.140 152);
-    --chart-accent-fill: color-mix(in oklab, oklch(64% 0.145 152) 22%, transparent);
+    --surface-pure: oklch(24.5% 0.012 75);
+    --surface-low: oklch(28.5% 0.013 78);
+    --surface-high: oklch(32.5% 0.014 80);
+    --ink: oklch(88% 0.012 85);
+    --ink-2: oklch(77% 0.010 85);
+    --ink-muted: oklch(64% 0.010 80);
+    --stone: oklch(56% 0.010 80);
+    --primary: oklch(62% 0.105 152);
+    --on-primary: oklch(16% 0.010 152);
+    --accent-deep: oklch(68% 0.100 152);
+    --accent-ink: oklch(16% 0.010 152);
+    --accent-tint: color-mix(in oklab, oklch(62% 0.105 152) 16%, transparent);
+    --outline: oklch(33% 0.012 75);
+    --outline-strong: oklch(43% 0.012 78);
+    --logo-border: oklch(38% 0.012 75);
+    --backdrop: color-mix(in oklab, oklch(12% 0.010 75) 68%, transparent);
+    --error: oklch(67% 0.125 25);
+
+    --chart-ink: oklch(88% 0.012 85);
+    --chart-muted: oklch(64% 0.010 80);
+    --chart-grid: oklch(33% 0.012 75);
+    --chart-paper: oklch(24.5% 0.012 75);
+    --chart-accent-text: oklch(68% 0.100 152);
+    --chart-accent-fill: color-mix(in oklab, oklch(62% 0.105 152) 20%, transparent);
     color-scheme: dark;
   }
 
@@ -110,33 +138,36 @@
     font-family: var(--font-label);
     font-size: 15px;
     line-height: 1.65;
-    background-color: var(--surface);
+    background-color: var(--background);
     color: var(--ink-2);
     font-optical-sizing: auto;
     position: relative;
     transition: background-color 120ms ease-out, color 120ms ease-out;
   }
 
-  /* Subtle lightly-creased Japanese cotton paper backdrop */
+  /* Fine V60 Filter / Japanese Cotton Paper Micro-Fiber Grain Backdrop */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background-image: url('/paper-texture.jpg');
-    background-size: 960px 960px;
-    background-repeat: repeat;
-    filter: contrast(1.75) brightness(1.02);
+    background-image:
+      radial-gradient(circle at 20% 0%, oklch(99% 0.006 85 / 0.45), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 100% 100%, 220px 220px;
+    background-repeat: no-repeat, repeat;
     mix-blend-mode: multiply;
-    opacity: 0.9;
+    opacity: 0.28;
   }
 
   [data-theme='dark'] body::before,
   .dark body::before {
-    filter: invert(1) contrast(4.4) brightness(0.98);
-    mix-blend-mode: screen;
-    opacity: 0.3;
+    background-image:
+      radial-gradient(circle at 20% 0%, oklch(28% 0.015 80 / 0.35), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    opacity: 0.22;
   }
 
   #root {
@@ -166,12 +197,7 @@
     text-wrap: balance;
   }
 
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible,
-  [tabindex]:focus-visible {
+  a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -204,6 +230,8 @@
 .editorial-ink-band {
   background-color: var(--ink);
   color: var(--surface);
+  border-radius: 1rem;
+  overflow: hidden;
 }
 
 .editorial-ink-band-muted {
@@ -212,6 +240,23 @@
 
 .editorial-ink-band-rule {
   border-color: color-mix(in oklab, var(--surface) 18%, transparent);
+}
+
+[data-theme='dark'] .editorial-ink-band,
+.dark .editorial-ink-band {
+  background-color: oklch(16.5% 0.012 75);
+  color: var(--ink);
+  border: 1px solid var(--outline);
+}
+
+[data-theme='dark'] .editorial-ink-band-muted,
+.dark .editorial-ink-band-muted {
+  color: var(--ink-muted);
+}
+
+[data-theme='dark'] .editorial-ink-band-rule,
+.dark .editorial-ink-band-rule {
+  border-color: var(--outline);
 }
 
 /* Sharp square-thumb range slider matching Editorial's zero-radius rule */
@@ -427,18 +472,16 @@ input[type='range'].coffee-slider::-moz-range-thumb {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url('/paper-texture.jpg');
-  background-size: 640px 640px;
-  filter: contrast(2.2) brightness(1.02);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
   mix-blend-mode: multiply;
-  opacity: 0.75;
+  opacity: 0.26;
 }
 
 [data-theme='dark'] .paper-sheet-surface::before,
 .dark .paper-sheet-surface::before {
-  filter: invert(1) contrast(4.2) brightness(0.96);
-  mix-blend-mode: screen;
-  opacity: 0.24;
+  mix-blend-mode: soft-light;
+  opacity: 0.2;
 }
 
 @media (prefers-reduced-motion: reduce) {

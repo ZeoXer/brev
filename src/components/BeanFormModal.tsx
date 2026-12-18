@@ -1,11 +1,25 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Camera } from 'lucide-react';
+import { parseDate } from '@internationalized/date';
 import {
-  Camera,
-  Loader2,
-  X,
-  AlertCircle,
-  CheckCircle2,
-} from 'lucide-react';
+  Alert,
+  Button,
+  Calendar,
+  ColorArea,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
+  ColorSwatchPicker,
+  DateField,
+  DatePicker,
+  Input,
+  Label,
+  Modal,
+  Spinner,
+  TextArea,
+  TextField,
+  parseColor,
+} from '@heroui/react';
 import {
   AppSettings,
   CoffeeBean,
@@ -18,7 +32,7 @@ import {
   recognizeBeanWithGemini,
   recognizeBeanWithLocalBridge,
 } from '../services/aiBeanRecognition';
-import { EditorialSelect } from './EditorialControls';
+import { EditorialNumberStepper, EditorialSelect } from './EditorialControls';
 import { BAG_COLOR_PRESETS, getDefaultBagColor } from '../data/bagColors';
 
 interface BeanFormModalProps {
@@ -88,6 +102,23 @@ export const BeanFormModal: React.FC<BeanFormModalProps> = ({
     type: 'success' | 'error' | 'info';
     text: string;
   } | null>(null);
+
+  const parsedRoastDate = useMemo(() => {
+    if (!roastDate) return null;
+    try {
+      return parseDate(roastDate.slice(0, 10));
+    } catch {
+      return null;
+    }
+  }, [roastDate]);
+
+  const parsedBagColor = useMemo(() => {
+    try {
+      return parseColor(bagColor);
+    } catch {
+      return parseColor('#D8D2C5');
+    }
+  }, [bagColor]);
 
   const applyRecognizedFields = (
     fields: ReturnType<typeof getDemoRecognizedBean>
@@ -203,170 +234,148 @@ export const BeanFormModal: React.FC<BeanFormModalProps> = ({
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--backdrop)] backdrop-blur-[1px] p-0 sm:p-4"
+    <Modal.Backdrop
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] flex flex-col bg-[var(--surface-pure)] border-t-4 border-t-[var(--ink)] border-x border-b border-[var(--outline-strong)] text-[var(--ink)] overflow-hidden"
-      >
-        <header className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--outline)] shrink-0">
-          <div>
-            <h2 className="text-lg font-semibold text-[var(--ink)]">
+      <Modal.Container size="lg" scroll="inside">
+        <Modal.Dialog className="sm:max-w-xl max-h-[90vh]">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>
               {initialBean ? '編輯咖啡豆' : '新增咖啡豆'}
-            </h2>
+            </Modal.Heading>
             <p className="text-xs text-[var(--ink-muted)] mt-0.5">
               建立豆袋檔案，或透過 AI 辨識豆袋標籤。
             </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="關閉"
-            className="w-8 h-8 inline-flex items-center justify-center border border-[var(--outline)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+          </Modal.Header>
+
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col min-h-0 flex-1 overflow-hidden"
           >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-        </header>
-
-        <form
-          onSubmit={handleSubmit}
-          className="overflow-y-auto px-6 py-5 flex flex-col gap-4"
-        >
-          {/* AI Photo Auto-Fill Strip */}
-          <div className="p-3.5 border border-[var(--outline)] bg-[var(--surface)] flex flex-col gap-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-medium text-[var(--ink)]">
-                  AI 豆袋辨識（
-                  {settings.aiMode === 'local-bridge'
-                    ? `本機 ${settings.localAiProvider === 'auto' ? '自動' : settings.localAiProvider.toUpperCase()} 橋接`
-                    : 'Gemini API'}
-                  ）
+            <Modal.Body className="flex flex-col gap-4 px-2 pt-1.5 pb-2">
+              {/* AI Photo Auto-Fill Strip */}
+              <div className="p-3.5 rounded-2xl border border-[var(--outline)] bg-[var(--surface)] flex flex-col gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-medium text-[var(--ink)]">
+                      AI 豆袋辨識（
+                      {settings.aiMode === 'local-bridge'
+                        ? `本機 ${settings.localAiProvider === 'auto' ? '自動' : settings.localAiProvider.toUpperCase()} 橋接`
+                        : 'Gemini API'}
+                      ）
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)]">
+                      僅擷取文字欄位，辨識完立即刪除暫存圖檔
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onPress={handleDemoRecognition}
+                    >
+                      模擬辨識
+                    </Button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoSelect}
+                      className="hidden"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      isDisabled={isRecognizing}
+                      onPress={() => fileInputRef.current?.click()}
+                    >
+                      {isRecognizing ? (
+                        <Spinner size="sm" />
+                      ) : (
+                        <Camera className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.75} />
+                      )}
+                      <span>{isRecognizing ? '辨識中...' : '拍照自動填表'}</span>
+                    </Button>
+                  </div>
                 </div>
-                <div className="text-[11px] text-[var(--ink-muted)]">
-                  僅擷取文字欄位，辨識完立即刪除暫存圖檔
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDemoRecognition}
-                  className="text-xs font-medium text-[var(--accent-deep)] hover:underline cursor-pointer"
-                >
-                  模擬辨識
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handlePhotoSelect}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  disabled={isRecognizing}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  {isRecognizing ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent)]" />
-                  ) : (
-                    <Camera className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.6} />
-                  )}
-                  <span>{isRecognizing ? '辨識中...' : '拍照自動填表'}</span>
-                </button>
-              </div>
-            </div>
 
-            {aiMessage && (
-              <div
-                className={`flex items-start gap-1.5 text-xs ${
-                  aiMessage.type === 'success'
-                    ? 'text-[var(--success)]'
-                    : aiMessage.type === 'error'
-                    ? 'text-[var(--error)]'
-                    : 'text-[var(--ink-muted)]'
-                }`}
-              >
-                {aiMessage.type === 'success' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                {aiMessage && (
+                  <Alert
+                    status={
+                      aiMessage.type === 'success'
+                        ? 'success'
+                        : aiMessage.type === 'error'
+                        ? 'danger'
+                        : 'accent'
+                    }
+                  >
+                    <Alert.Indicator />
+                    <Alert.Content>
+                      <Alert.Description className="text-xs">
+                        {aiMessage.text}
+                      </Alert.Description>
+                    </Alert.Content>
+                  </Alert>
                 )}
-                <span>{aiMessage.text}</span>
               </div>
-            )}
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <label className="sm:col-span-2 flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                豆名 *
-              </span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="例如：衣索比亞 古吉 罕貝拉"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <TextField
+                  isRequired
+                  name="bean-name"
+                  value={name}
+                  onChange={setName}
+                  fullWidth
+                  className="sm:col-span-2"
+                >
+                  <Label>豆名</Label>
+                  <Input placeholder="例如：衣索比亞 古吉 罕貝拉" />
+                </TextField>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                烘焙商
-              </span>
-              <input
-                type="text"
-                value={roaster}
-                onChange={(e) => setRoaster(e.target.value)}
-                placeholder="例如：Simple Kaffa"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+                <TextField
+                  name="bean-roaster"
+                  value={roaster}
+                  onChange={setRoaster}
+                  fullWidth
+                >
+                  <Label>烘焙商</Label>
+                  <Input placeholder="例如：Simple Kaffa" />
+                </TextField>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                產國
-              </span>
-              <input
-                type="text"
-                value={origin}
-                onChange={(e) => setOrigin(e.target.value)}
-                placeholder="例如：衣索比亞"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+                <TextField
+                  name="bean-origin"
+                  value={origin}
+                  onChange={setOrigin}
+                  fullWidth
+                >
+                  <Label>產國</Label>
+                  <Input placeholder="例如：衣索比亞" />
+                </TextField>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                產區 / 莊園
-              </span>
-              <input
-                type="text"
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                placeholder="例如：耶加雪菲"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+                <TextField
+                  name="bean-region"
+                  value={region}
+                  onChange={setRegion}
+                  fullWidth
+                >
+                  <Label>產區 / 莊園</Label>
+                  <Input placeholder="例如：耶加雪菲" />
+                </TextField>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                品種
-              </span>
-              <input
-                type="text"
-                value={variety}
-                onChange={(e) => setVariety(e.target.value)}
-                placeholder="例如：Geisha / SL28"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+                <TextField
+                  name="bean-variety"
+                  value={variety}
+                  onChange={setVariety}
+                  fullWidth
+                >
+                  <Label>品種</Label>
+                  <Input placeholder="例如：Geisha / SL28" />
+                </TextField>
 
             <div className="flex flex-col gap-1">
               <span className="text-sm font-medium text-[var(--ink)]">
@@ -394,77 +403,180 @@ export const BeanFormModal: React.FC<BeanFormModalProps> = ({
               />
             </div>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                烘焙日期
-              </span>
-              <input
-                type="date"
-                value={roastDate}
-                onChange={(e) => setRoastDate(e.target.value)}
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] font-mono-num text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
+            <DatePicker
+              name="bean-roast-date"
+              value={parsedRoastDate}
+              onChange={(val) => setRoastDate(val ? val.toString() : '')}
+              className="w-full"
+            >
+              <Label>烘焙日期</Label>
+              <DateField.Group fullWidth>
+                <DateField.Input>
+                  {(segment) => <DateField.Segment segment={segment} />}
+                </DateField.Input>
+                <DateField.Suffix>
+                  <DatePicker.Trigger>
+                    <DatePicker.TriggerIndicator />
+                  </DatePicker.Trigger>
+                </DateField.Suffix>
+              </DateField.Group>
+              <DatePicker.Popover>
+                <Calendar aria-label="選擇烘焙日期">
+                  <Calendar.Header>
+                    <Calendar.YearPickerTrigger>
+                      <Calendar.YearPickerTriggerHeading />
+                      <Calendar.YearPickerTriggerIndicator />
+                    </Calendar.YearPickerTrigger>
+                    <Calendar.NavButton slot="previous" />
+                    <Calendar.NavButton slot="next" />
+                  </Calendar.Header>
+                  <Calendar.Grid>
+                    <Calendar.GridHeader>
+                      {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+                    </Calendar.GridHeader>
+                    <Calendar.GridBody>
+                      {(date) => <Calendar.Cell date={date} />}
+                    </Calendar.GridBody>
+                  </Calendar.Grid>
+                  <Calendar.YearPickerGrid>
+                    <Calendar.YearPickerGridBody>
+                      {({ year }) => <Calendar.YearPickerCell year={year} />}
+                    </Calendar.YearPickerGridBody>
+                  </Calendar.YearPickerGrid>
+                </Calendar>
+              </DatePicker.Popover>
+            </DatePicker>
 
-            <label className="flex flex-col gap-1">
+            <TextField
+              name="bean-official-notes"
+              value={officialNotesText}
+              onChange={setOfficialNotesText}
+              fullWidth
+            >
+              <Label>官方風味（頓號或逗號分隔）</Label>
+              <Input placeholder="例如：白桃、佛手柑、蜂蜜" />
+            </TextField>
+
+            <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-[var(--ink)]">
                 總克數 (g)
               </span>
-              <input
-                type="number"
-                min={10}
+              <EditorialNumberStepper
                 value={weightGrams}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
+                onChange={(val) => {
                   setWeightGrams(val);
-                  if (!initialBean) setRemainingGrams(val);
+                  if (!initialBean) {
+                    setRemainingGrams(val);
+                  } else if (remainingGrams > val) {
+                    setRemainingGrams(val);
+                  }
                 }}
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] font-mono-num text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
+                min={10}
+                max={2000}
+                sliderMax={1000}
+                step={1}
+                unit="g"
+                ariaLabel="總克數"
+                size="sm"
+                fullWidth
               />
-            </label>
+              <div className="flex flex-wrap gap-1.5">
+                {[100, 200, 227, 454].map((preset) => (
+                  <Button
+                    key={preset}
+                    size="sm"
+                    variant={weightGrams === preset ? 'primary' : 'secondary'}
+                    onPress={() => {
+                      setWeightGrams(preset);
+                      if (!initialBean) {
+                        setRemainingGrams(preset);
+                      } else if (remainingGrams > preset) {
+                        setRemainingGrams(preset);
+                      }
+                    }}
+                    className="h-7 min-w-0 px-2.5 font-mono-num text-xs"
+                  >
+                    {preset}g
+                  </Button>
+                ))}
+              </div>
+            </div>
 
             {initialBean ? (
-              <label className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-[var(--ink)]">
                   剩餘克數 (g)
                 </span>
-                <input
-                  type="number"
+                <EditorialNumberStepper
+                  value={remainingGrams}
+                  onChange={setRemainingGrams}
                   min={0}
                   max={weightGrams}
-                  value={remainingGrams}
-                  onChange={(e) => setRemainingGrams(Number(e.target.value))}
-                  className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] font-mono-num text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
+                  step={1}
+                  unit="g"
+                  ariaLabel="剩餘克數"
+                  size="sm"
+                  fullWidth
                 />
-              </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: '0g', value: 0 },
+                    { label: '半袋', value: Math.round(weightGrams / 2) },
+                    { label: '滿袋', value: weightGrams },
+                  ].map((preset) => (
+                    <Button
+                      key={preset.label}
+                      size="sm"
+                      variant={
+                        remainingGrams === preset.value ? 'primary' : 'secondary'
+                      }
+                      onPress={() => setRemainingGrams(preset.value)}
+                      className="h-7 min-w-0 px-2.5 font-mono-num text-xs"
+                    >
+                      {preset.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             ) : (
-              <label className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-[var(--ink)]">
                   購入價格（選填）
                 </span>
-                <input
-                  type="number"
+                <EditorialNumberStepper
+                  value={price ? Number(price) : 0}
+                  onChange={(val) => setPrice(val > 0 ? String(val) : '')}
                   min={0}
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="NT$"
-                  className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] font-mono-num text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
+                  max={5000}
+                  sliderMax={2000}
+                  step={1}
+                  formatValue={(val) => (val > 0 ? `NT$ ${val}` : '未填')}
+                  ariaLabel="購入價格"
+                  size="sm"
+                  fullWidth
                 />
-              </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[0, 350, 450, 600, 800].map((preset) => {
+                    const currentPrice = price ? Number(price) : 0;
+                    return (
+                      <Button
+                        key={preset}
+                        size="sm"
+                        variant={
+                          currentPrice === preset ? 'primary' : 'secondary'
+                        }
+                        onPress={() =>
+                          setPrice(preset > 0 ? String(preset) : '')
+                        }
+                        className="h-7 min-w-0 px-2.5 font-mono-num text-xs"
+                      >
+                        {preset === 0 ? '未填' : `$${preset}`}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
-
-            <label className="sm:col-span-2 flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                官方風味（頓號或逗號分隔）
-              </span>
-              <input
-                type="text"
-                value={officialNotesText}
-                onChange={(e) => setOfficialNotesText(e.target.value)}
-                placeholder="例如：白桃、佛手柑、蜂蜜"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-              />
-            </label>
 
             <div className="sm:col-span-2 flex flex-col gap-2">
               <div className="flex items-center justify-between">
@@ -477,73 +589,90 @@ export const BeanFormModal: React.FC<BeanFormModalProps> = ({
                   )?.name ?? bagColor.toUpperCase()}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {BAG_COLOR_PRESETS.map((preset) => {
-                  const isSelected =
-                    bagColor.toLowerCase() === preset.hex.toLowerCase();
-                  return (
-                    <button
-                      key={preset.hex}
-                      type="button"
-                      title={preset.name}
-                      aria-label={`選擇豆袋顏色：${preset.name}`}
-                      onClick={() => setBagColor(preset.hex)}
-                      className={`w-8 h-8 border transition-transform cursor-pointer ${
-                        isSelected
-                          ? 'border-2 border-[var(--ink)] scale-105 ring-2 ring-[var(--accent)] ring-offset-1'
-                          : 'border-[var(--outline-strong)] hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: preset.hex }}
-                    />
-                  );
-                })}
-                <label
-                  title="自訂顏色"
-                  className="inline-flex items-center gap-1.5 px-2.5 h-8 border border-[var(--outline-strong)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ColorSwatchPicker
+                  aria-label="選擇預設豆袋顏色"
+                  variant="circle"
+                  size="md"
+                  value={parsedBagColor}
+                  onChange={(nextColor) =>
+                    setBagColor(nextColor.toString('hex'))
+                  }
                 >
-                  <input
-                    type="color"
-                    value={bagColor}
-                    onChange={(e) => setBagColor(e.target.value)}
-                    aria-label="自訂豆袋顏色"
-                    className="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer"
-                  />
-                  <span>自訂</span>
-                </label>
+                  {BAG_COLOR_PRESETS.map((preset) => (
+                    <ColorSwatchPicker.Item
+                      key={preset.hex}
+                      color={preset.hex}
+                    >
+                      <ColorSwatchPicker.Swatch />
+                      <ColorSwatchPicker.Indicator />
+                    </ColorSwatchPicker.Item>
+                  ))}
+                </ColorSwatchPicker>
+
+                <ColorPicker
+                  value={parsedBagColor}
+                  onChange={(nextColor) =>
+                    setBagColor(nextColor.toString('hex'))
+                  }
+                >
+                  <ColorPicker.Trigger className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--outline)] bg-[var(--surface)] text-xs font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer">
+                    <ColorSwatch size="xs" />
+                    <span>自訂顏色</span>
+                  </ColorPicker.Trigger>
+                  <ColorPicker.Popover className="p-3 flex flex-col gap-3 w-60">
+                    <ColorArea
+                      aria-label="色彩區域"
+                      className="max-w-full"
+                      colorSpace="hsb"
+                      xChannel="saturation"
+                      yChannel="brightness"
+                    >
+                      <ColorArea.Thumb />
+                    </ColorArea>
+                    <ColorSlider
+                      channel="hue"
+                      className="gap-1 px-1"
+                      colorSpace="hsb"
+                    >
+                      <Label>色相</Label>
+                      <ColorSlider.Output className="text-[var(--ink-muted)]" />
+                      <ColorSlider.Track>
+                        <ColorSlider.Thumb />
+                      </ColorSlider.Track>
+                    </ColorSlider>
+                  </ColorPicker.Popover>
+                </ColorPicker>
               </div>
             </div>
 
-            <label className="sm:col-span-2 flex flex-col gap-1">
-              <span className="text-xs font-medium text-[var(--ink)]">
-                備註 / 養豆建議
-              </span>
-              <textarea
+            <TextField
+              name="bean-notes"
+              value={notes}
+              onChange={setNotes}
+              fullWidth
+              className="sm:col-span-2"
+            >
+              <Label>備註 / 養豆建議</Label>
+              <TextArea
                 rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
                 placeholder="例如：建議養豆 10 天後開喝、水溫 91 度"
-                className="px-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
               />
-            </label>
+            </TextField>
           </div>
+            </Modal.Body>
 
-          <footer className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--outline)]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-[var(--outline-strong)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-[var(--primary)] text-[var(--on-primary)] text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              {initialBean ? '儲存修改' : '儲存咖啡豆'}
-            </button>
-          </footer>
-        </form>
-      </div>
-    </div>
+            <Modal.Footer>
+              <Button variant="tertiary" onPress={onClose}>
+                取消
+              </Button>
+              <Button type="submit" variant="primary">
+                {initialBean ? '儲存修改' : '儲存咖啡豆'}
+              </Button>
+            </Modal.Footer>
+          </form>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 };

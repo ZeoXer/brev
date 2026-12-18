@@ -1,11 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Minus, Plus } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import {
+  AlertDialog,
+  Button,
+  Header,
+  ListBox,
+  Select,
+  Slider,
+} from '@heroui/react';
 
 export interface SelectOption {
   value: string;
   label: string;
   group?: string;
 }
+
+const EMPTY_KEY = '__empty__';
+const toKey = (v: string) => (v === '' ? EMPTY_KEY : v);
+const fromKey = (k: string) => (k === EMPTY_KEY ? '' : k);
 
 interface EditorialSelectProps {
   value: string;
@@ -22,34 +34,10 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
   onChange,
   options,
   placeholder = '請選擇',
-  ariaLabel,
+  ariaLabel = '選擇項目',
   className = '',
-  size = 'md',
 }) => {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  const selected = options.find((o) => o.value === value);
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
-
-  // Group options preserving order
+  const hasGroups = options.some((o) => Boolean(o.group));
   const groups = options.reduce<{ name?: string; items: SelectOption[] }[]>(
     (acc, opt) => {
       const last = acc[acc.length - 1];
@@ -63,80 +51,58 @@ export const EditorialSelect: React.FC<EditorialSelectProps> = ({
     []
   );
 
-  const padCls = size === 'sm' ? 'px-2.5 py-1.5 text-sm' : 'px-3.5 py-2.5 text-[15px]';
+  const validValue = options.some((o) => o.value === value)
+    ? toKey(value)
+    : null;
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
-      <button
-        type="button"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 ${padCls} bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-left text-[var(--ink)] hover:border-[var(--ink)] focus:outline-none focus:border-[var(--accent)] transition-colors cursor-pointer`}
-      >
-        <span className={`truncate ${selected ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'}`}>
-          {selected ? selected.label : placeholder}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-150 ${
-            open ? 'rotate-180 text-[var(--accent)]' : ''
-          }`}
-          strokeWidth={1.75}
-        />
-      </button>
-
-      {open && (
-        <div
-          role="listbox"
-          className="absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-[var(--surface-pure)] border border-[var(--ink)] border-t-2 border-t-[var(--accent)] py-1"
-        >
-          {options.length === 0 ? (
-            <div className="px-3.5 py-2.5 text-sm text-[var(--ink-muted)]">
-              {placeholder}
-            </div>
-          ) : (
-            groups.map((grp, gIdx) => (
-              <div key={grp.name ?? `g-${gIdx}`}>
-                {grp.name && (
-                  <div className="px-3.5 pt-2 pb-1 text-xs font-semibold text-[var(--ink-muted)] border-b border-[var(--outline)] bg-[var(--surface-low)]/60">
-                    {grp.name}
-                  </div>
-                )}
-                {grp.items.map((opt) => {
-                  const isActive = opt.value === value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onClick={() => {
-                        onChange(opt.value);
-                        setOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[var(--surface-low)] text-[var(--ink)] font-semibold'
-                          : 'text-[var(--ink-2)] hover:bg-[var(--surface-low)]/70 hover:text-[var(--ink)]'
-                      }`}
+    <Select
+      aria-label={ariaLabel}
+      placeholder={placeholder}
+      fullWidth
+      className={className}
+      value={validValue}
+      onChange={(nextKey) => {
+        if (nextKey !== null) {
+          onChange(fromKey(String(nextKey)));
+        }
+      }}
+    >
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          {hasGroups
+            ? groups.map((grp, gIdx) => (
+                <ListBox.Section key={grp.name ?? `g-${gIdx}`}>
+                  {grp.name && <Header>{grp.name}</Header>}
+                  {grp.items.map((opt) => (
+                    <ListBox.Item
+                      key={toKey(opt.value)}
+                      id={toKey(opt.value)}
+                      textValue={opt.label}
                     >
-                      <span className="truncate">{opt.label}</span>
-                      {isActive && (
-                        <Check
-                          className="w-4 h-4 shrink-0 text-[var(--accent)]"
-                          strokeWidth={2}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            ))
-          )}
-        </div>
-      )}
-    </div>
+                      {opt.label}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox.Section>
+              ))
+            : options.map((opt) => (
+                <ListBox.Item
+                  key={toKey(opt.value)}
+                  id={toKey(opt.value)}
+                  textValue={opt.label}
+                >
+                  {opt.label}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 };
 
@@ -145,10 +111,16 @@ interface EditorialNumberStepperProps {
   onChange: (value: number) => void;
   min?: number;
   max?: number;
+  sliderMax?: number;
   step?: number;
   unit?: string;
+  formatValue?: (value: number) => string;
   ariaLabel?: string;
   widthClass?: string;
+  size?: 'sm' | 'md';
+  fullWidth?: boolean;
+  showSlider?: boolean;
+  valueClassName?: string;
 }
 
 export const EditorialNumberStepper: React.FC<EditorialNumberStepperProps> = ({
@@ -156,51 +128,218 @@ export const EditorialNumberStepper: React.FC<EditorialNumberStepperProps> = ({
   onChange,
   min = 0,
   max = 9999,
+  sliderMax,
   step = 1,
   unit,
-  ariaLabel,
-  widthClass = 'w-16',
+  formatValue,
+  ariaLabel = '數值',
+  widthClass = 'w-52',
+  size = 'md',
+  fullWidth = false,
+  showSlider = true,
+  valueClassName = 'text-[var(--ink)]',
 }) => {
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  valueRef.current = value;
+  onChangeRef.current = onChange;
+
+  const holdTimeoutRef = useRef<number | null>(null);
+  const holdIntervalRef = useRef<number | null>(null);
+
+  const scrubStartXRef = useRef<number | null>(null);
+  const scrubStartValRef = useRef<number>(value);
+
+  const stopHold = () => {
+    if (holdTimeoutRef.current !== null) {
+      window.clearTimeout(holdTimeoutRef.current);
+      holdTimeoutRef.current = null;
+    }
+    if (holdIntervalRef.current !== null) {
+      window.clearInterval(holdIntervalRef.current);
+      holdIntervalRef.current = null;
+    }
+  };
+
+  useEffect(() => stopHold, []);
+
+  const decimals = (String(step).split('.')[1] || '').length;
+  const factor = Math.pow(10, decimals);
+
   const clamp = (n: number) => {
-    const rounded = Math.round(n * 10) / 10;
+    const rounded = Math.round(n * factor) / factor;
     return Math.max(min, Math.min(max, rounded));
   };
 
+  const stepBy = (delta: number) => {
+    const next = clamp(valueRef.current + delta);
+    if (next !== valueRef.current) {
+      valueRef.current = next;
+      onChangeRef.current(next);
+    }
+  };
+
+  const startHold = (dir: -1 | 1) => {
+    stopHold();
+    stepBy(dir * step);
+    holdTimeoutRef.current = window.setTimeout(() => {
+      holdIntervalRef.current = window.setInterval(() => {
+        stepBy(dir * step);
+      }, 65);
+    }, 340);
+  };
+
+  const isAtMin = value <= min;
+  const isAtMax = value >= max;
+
+  const effectiveSliderMax = Math.min(max, Math.max(sliderMax ?? max, value));
+
+  const formattedNum =
+    decimals > 0 && !Number.isInteger(value)
+      ? value.toFixed(decimals)
+      : String(value);
+  const displayText = formatValue ? formatValue(value) : formattedNum;
+
+  const textSizeCls = size === 'sm' ? 'text-base' : 'text-xl';
+
   return (
-    <div className="inline-flex items-stretch border border-[var(--outline-strong)] bg-[var(--surface)]">
-      <button
-        type="button"
-        onClick={() => onChange(clamp(value - step))}
-        aria-label={ariaLabel ? `減少${ariaLabel}` : '減少'}
-        className="w-9 flex items-center justify-center border-r border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-      >
-        <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
-      </button>
-      <div className="flex items-center px-2 bg-[var(--surface-pure)]">
-        <input
-          type="number"
-          step={step}
-          min={min}
-          max={max}
-          value={value}
+    <div
+      className={`${
+        fullWidth ? 'w-full' : widthClass
+      } flex flex-col gap-2 rounded-2xl border border-[var(--outline)] bg-[var(--surface-pure)] px-3 py-2.5 shadow-xs select-none`}
+    >
+      {/* Top Row: [-] | Scrubbable Readout | [+] */}
+      <div className="flex items-center justify-between gap-2">
+        <Button
+          isIconOnly
+          size="sm"
+          variant="secondary"
+          isDisabled={isAtMin}
+          aria-label={`減少${ariaLabel}`}
+          onPointerDown={(e) => {
+            if (e.button !== 0 || isAtMin) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            startHold(-1);
+          }}
+          onPointerUp={stopHold}
+          onPointerCancel={stopHold}
+          onLostPointerCapture={stopHold}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              stepBy(-step);
+            }
+          }}
+          className="shrink-0 touch-manipulation"
+        >
+          <Minus className="w-3.5 h-3.5" strokeWidth={2} />
+        </Button>
+
+        <div
+          role="spinbutton"
+          tabIndex={0}
           aria-label={ariaLabel}
-          onChange={(e) => onChange(clamp(Number(e.target.value)))}
-          className={`${widthClass} text-center py-1.5 bg-transparent font-mono-num text-lg font-bold text-[var(--ink)] focus:outline-none`}
-        />
-        {unit && (
-          <span className="font-mono-num text-sm text-[var(--ink-muted)] pl-0.5 pr-1">
-            {unit}
+          aria-valuenow={value}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuetext={
+            formatValue ? displayText : unit ? `${displayText}${unit}` : displayText
+          }
+          title="左右拖曳可微調數值"
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            scrubStartXRef.current = e.clientX;
+            scrubStartValRef.current = valueRef.current;
+          }}
+          onPointerMove={(e) => {
+            if (scrubStartXRef.current === null) return;
+            const dx = e.clientX - scrubStartXRef.current;
+            const deltaSteps = Math.round(dx / 10);
+            const next = clamp(scrubStartValRef.current + deltaSteps * step);
+            if (next !== valueRef.current) {
+              valueRef.current = next;
+              onChangeRef.current(next);
+            }
+          }}
+          onPointerUp={() => {
+            scrubStartXRef.current = null;
+          }}
+          onPointerCancel={() => {
+            scrubStartXRef.current = null;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              stepBy(step);
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              stepBy(-step);
+            }
+          }}
+          className="flex-1 min-w-0 flex items-baseline justify-center gap-0.5 rounded-lg py-0.5 cursor-ew-resize touch-pan-y focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        >
+          <span
+            className={`font-mono-num ${textSizeCls} font-bold ${valueClassName} whitespace-nowrap`}
+          >
+            {displayText}
           </span>
-        )}
+          {!formatValue && unit && (
+            <span className="font-mono-num text-xs text-[var(--ink-muted)] pl-0.5">
+              {unit}
+            </span>
+          )}
+        </div>
+
+        <Button
+          isIconOnly
+          size="sm"
+          variant="secondary"
+          isDisabled={isAtMax}
+          aria-label={`增加${ariaLabel}`}
+          onPointerDown={(e) => {
+            if (e.button !== 0 || isAtMax) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            startHold(1);
+          }}
+          onPointerUp={stopHold}
+          onPointerCancel={stopHold}
+          onLostPointerCapture={stopHold}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              stepBy(step);
+            }
+          }}
+          className="shrink-0 touch-manipulation"
+        >
+          <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+        </Button>
       </div>
-      <button
-        type="button"
-        onClick={() => onChange(clamp(value + step))}
-        aria-label={ariaLabel ? `增加${ariaLabel}` : '增加'}
-        className="w-9 flex items-center justify-center border-l border-[var(--outline)] text-[var(--ink)] hover:bg-[var(--surface-low)] active:bg-[var(--surface-high)] transition-colors cursor-pointer"
-      >
-        <Plus className="w-3.5 h-3.5" strokeWidth={1.75} />
-      </button>
+
+      {/* Bottom Row: HeroUI v3 Precision Slider */}
+      {showSlider && effectiveSliderMax > min && (
+        <div className="px-1 pt-0.5">
+          <Slider
+            aria-label={`${ariaLabel}滑桿`}
+            minValue={min}
+            maxValue={effectiveSliderMax}
+            step={step}
+            value={Math.min(effectiveSliderMax, Math.max(min, value))}
+            onChange={(nextVal) => {
+              if (typeof nextVal === 'number') {
+                onChange(clamp(nextVal));
+              }
+            }}
+            className="w-full"
+          >
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider>
+        </div>
+      )}
     </div>
   );
 };
@@ -224,50 +363,38 @@ export const EditorialConfirmDialog: React.FC<EditorialConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  if (!open) return null;
-
   return (
-    <div
-      onClick={onCancel}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--backdrop)] p-4"
+    <AlertDialog.Backdrop
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onCancel();
+      }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        className="w-full max-w-md bg-[var(--surface-pure)] border-t-4 border-t-[var(--ink)] border-x border-b border-[var(--outline-strong)] p-6 flex flex-col gap-4"
-      >
-        <h3
-          id="confirm-dialog-title"
-          className="text-xl font-extrabold text-[var(--ink)]"
-        >
-          {title}
-        </h3>
-        <p className="font-editorial-serif text-[15px] text-[var(--ink-2)] leading-relaxed">
-          {message}
-        </p>
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--outline)]">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2 border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer ${
-              danger
-                ? 'bg-[var(--error)] text-[var(--on-primary)]'
-                : 'bg-[var(--primary)] text-[var(--on-primary)]'
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-[420px]">
+          <AlertDialog.CloseTrigger />
+          <AlertDialog.Header>
+            <AlertDialog.Icon status={danger ? 'danger' : 'accent'} />
+            <AlertDialog.Heading>{title}</AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Body>
+            <p className="font-editorial-serif text-[15px] text-[var(--ink-2)] leading-relaxed">
+              {message}
+            </p>
+          </AlertDialog.Body>
+          <AlertDialog.Footer>
+            <Button variant="tertiary" onPress={onCancel}>
+              取消
+            </Button>
+            <Button
+              variant={danger ? 'danger' : 'primary'}
+              onPress={onConfirm}
+            >
+              {confirmLabel}
+            </Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
   );
 };

@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Plus, RefreshCw } from 'lucide-react';
 import {
+  Alert,
+  Button,
+  Chip,
+  Input,
+  InputGroup,
+  Label,
+  Tabs,
+  TextField,
+} from '@heroui/react';
+import {
   AppSettings,
   EquipmentItem,
   GrinderScaleType,
@@ -170,14 +180,14 @@ export const TemplatesAndSettingsView: React.FC<
               管理常用注水節奏與粉水比，於「開始沖煮」快速套用。
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsAddTemplateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform shrink-0 cursor-pointer"
+          <Button
+            variant="primary"
+            onPress={() => setIsAddTemplateOpen(true)}
+            className="shrink-0"
           >
             <Plus className="w-4 h-4" strokeWidth={2} />
             <span>新增手法</span>
-          </button>
+          </Button>
         </div>
 
         <div className="border-t-2 border-[var(--ink)] divide-y divide-[var(--outline)]">
@@ -212,17 +222,18 @@ export const TemplatesAndSettingsView: React.FC<
                   <span className="font-mono-num text-xs text-[var(--ink-muted)]">
                     {formatSeconds(tpl.totalTimeSeconds)} ({tpl.steps.length} 段)
                   </span>
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setEditingTemplate(tpl)}
-                      className="text-sm font-semibold text-[var(--ink)] underline decoration-[var(--outline-strong)] hover:decoration-[var(--accent)] underline-offset-4 transition-colors cursor-pointer"
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => setEditingTemplate(tpl)}
                     >
                       編輯
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger-soft"
+                      onPress={() => {
                         setConfirmState({
                           title: '刪除手沖手法',
                           message: `確定要刪除手法「${tpl.name}」嗎？`,
@@ -234,10 +245,9 @@ export const TemplatesAndSettingsView: React.FC<
                           },
                         });
                       }}
-                      className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--error)] transition-colors cursor-pointer"
                     >
                       刪除
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </article>
@@ -276,37 +286,36 @@ export const TemplatesAndSettingsView: React.FC<
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="truncate">{g.name}</span>
-                      <span className="px-1.5 py-0.5 border border-[var(--outline)] bg-[var(--surface-low)] font-mono-num text-[11px] text-[var(--ink-muted)] shrink-0">
-                        {GRINDER_SCALE_SHORT[inferred]}
-                      </span>
+                      <Chip size="sm" variant="soft" className="shrink-0">
+                        <Chip.Label className="font-mono-num">
+                          {GRINDER_SCALE_SHORT[inferred]}
+                        </Chip.Label>
+                      </Chip>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteEquipment(g.id)}
-                      className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--error)] transition-colors cursor-pointer shrink-0"
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onPress={() => onDeleteEquipment(g.id)}
+                      className="text-[var(--ink-muted)] hover:text-[var(--error)] shrink-0"
                     >
                       移除
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
             </ul>
 
             <form onSubmit={handleAddGrinder} className="flex flex-col gap-2 pt-2">
-              <div className="flex gap-2">
-                <input
-                  type="text"
+              <div className="flex gap-2 items-center">
+                <Input
                   value={newGrinder}
                   onChange={(e) => setNewGrinder(e.target.value)}
                   placeholder="新增磨豆機（如：Fellow Ode Gen 2）"
-                  className="flex-1 px-3 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)]"
+                  className="flex-1"
                 />
-                <button
-                  type="submit"
-                  className="px-4 py-2 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer shrink-0"
-                >
+                <Button type="submit" variant="secondary" className="shrink-0">
                   加入
-                </button>
+                </Button>
               </div>
               <EditorialSelect
                 value={newGrinderScale}
@@ -336,31 +345,28 @@ export const TemplatesAndSettingsView: React.FC<
                   className="py-2.5 flex items-center justify-between text-[15px] text-[var(--ink)]"
                 >
                   <span>{d.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteEquipment(d.id)}
-                    className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--error)] transition-colors cursor-pointer"
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => onDeleteEquipment(d.id)}
+                    className="text-[var(--ink-muted)] hover:text-[var(--error)]"
                   >
                     移除
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
 
-            <form onSubmit={handleAddDripper} className="flex gap-2 pt-2">
-              <input
-                type="text"
+            <form onSubmit={handleAddDripper} className="flex gap-2 items-center pt-2">
+              <Input
                 value={newDripper}
                 onChange={(e) => setNewDripper(e.target.value)}
                 placeholder="新增濾杯（如：Orea V4）"
-                className="flex-1 px-3 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)]"
+                className="flex-1"
               />
-              <button
-                type="submit"
-                className="px-4 py-2 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-low)] transition-colors cursor-pointer"
-              >
+              <Button type="submit" variant="secondary" className="shrink-0">
                 加入
-              </button>
+              </Button>
             </form>
           </article>
         </div>
@@ -379,39 +385,29 @@ export const TemplatesAndSettingsView: React.FC<
             </h2>
           </div>
 
-          {/* Mode Toggle */}
-          <div
-            role="tablist"
-            aria-label="AI 辨識模式"
-            className="grid grid-cols-2 border border-[var(--outline-strong)] bg-[var(--surface-pure)]"
+          {/* Mode Toggle (HeroUI Tabs) */}
+          <Tabs
+            selectedKey={settings.aiMode}
+            onSelectionChange={(key) =>
+              onUpdateSettings({
+                aiMode: String(key) as AppSettings['aiMode'],
+              })
+            }
+            className="w-full"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={settings.aiMode === 'local-bridge'}
-              onClick={() => onUpdateSettings({ aiMode: 'local-bridge' })}
-              className={`py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                settings.aiMode === 'local-bridge'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              本機 AI 訂閱橋接
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={settings.aiMode === 'gemini-api'}
-              onClick={() => onUpdateSettings({ aiMode: 'gemini-api' })}
-              className={`py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                settings.aiMode === 'gemini-api'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              Gemini API Key
-            </button>
-          </div>
+            <Tabs.ListContainer>
+              <Tabs.List aria-label="AI 辨識模式" className="w-full">
+                <Tabs.Tab id="local-bridge" className="flex-1">
+                  本機 AI 訂閱橋接
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                <Tabs.Tab id="gemini-api" className="flex-1">
+                  Gemini API Key
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
 
           {settings.aiMode === 'local-bridge' ? (
             <div className="flex flex-col gap-3">
@@ -438,61 +434,60 @@ export const TemplatesAndSettingsView: React.FC<
                 <span className="text-xs font-semibold text-[var(--ink)]">
                   本機橋接位址
                 </span>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
+                <div className="flex gap-2 items-center">
+                  <Input
                     value={settings.localBridgeUrl}
                     onChange={(e) =>
                       onUpdateSettings({ localBridgeUrl: e.target.value })
                     }
                     placeholder="http://127.0.0.1:47821"
-                    className="flex-1 px-3 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] font-mono-num text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                    className="flex-1 font-mono-num text-sm"
                   />
-                  <button
-                    type="button"
-                    onClick={runBridgeCheck}
-                    disabled={checkingBridge}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[var(--ink)] bg-[var(--surface-pure)] text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-high)] transition-colors cursor-pointer disabled:opacity-50"
+                  <Button
+                    variant="secondary"
+                    isDisabled={checkingBridge}
+                    onPress={runBridgeCheck}
+                    className="shrink-0"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${checkingBridge ? 'animate-spin' : ''}`}
                     />
                     <span>測試連線</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {bridgeHealth && (
-                <div className="border-t border-[var(--outline)] pt-2.5 flex flex-col gap-1.5 text-xs">
+                <div className="border-t border-[var(--outline)] pt-2.5 flex flex-col gap-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-[var(--ink)]">
                       {bridgeHealth.online
                         ? '橋接服務已連線'
                         : '尚未偵測到本機橋接服務'}
                     </span>
-                    <span
-                      className={`font-mono-num font-semibold ${
-                        bridgeHealth.online
-                          ? 'text-[var(--success)]'
-                          : 'text-[var(--ink-muted)]'
-                      }`}
+                    <Chip
+                      size="sm"
+                      variant="soft"
+                      color={bridgeHealth.online ? 'success' : 'default'}
                     >
-                      {bridgeHealth.online ? 'ONLINE' : 'OFFLINE'}
-                    </span>
+                      <Chip.Label className="font-mono-num">
+                        {bridgeHealth.online ? 'ONLINE' : 'OFFLINE'}
+                      </Chip.Label>
+                    </Chip>
                   </div>
                   {bridgeHealth.online ? (
-                    <div className="flex flex-wrap gap-2 font-mono-num text-xs">
+                    <div className="flex flex-wrap gap-1.5">
                       {(['claude', 'gemini', 'codex'] as const).map((p) => (
-                        <span
+                        <Chip
                           key={p}
-                          className={`px-2 py-0.5 border ${
-                            bridgeHealth.providers[p]
-                              ? 'border-[var(--accent)] text-[var(--accent-deep)] bg-[var(--surface-pure)]'
-                              : 'border-[var(--outline)] text-[var(--ink-muted)] opacity-60'
-                          }`}
+                          size="sm"
+                          variant="soft"
+                          color={bridgeHealth.providers[p] ? 'accent' : 'default'}
                         >
-                          {p} {bridgeHealth.providers[p] ? '✓' : '×'}
-                        </span>
+                          <Chip.Label className="font-mono-num">
+                            {p} {bridgeHealth.providers[p] ? '✓' : '×'}
+                          </Chip.Label>
+                        </Chip>
                       ))}
                     </div>
                   ) : (
@@ -522,33 +517,36 @@ export const TemplatesAndSettingsView: React.FC<
                 />
               </div>
 
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold text-[var(--ink)]">
-                  API Key
-                </span>
-                <div className="relative">
-                  <input
+              <TextField
+                name="gemini-api-key"
+                value={settings.geminiApiKey}
+                onChange={(val) => onUpdateSettings({ geminiApiKey: val })}
+                fullWidth
+              >
+                <Label>API Key</Label>
+                <InputGroup>
+                  <InputGroup.Input
                     type={showKey ? 'text' : 'password'}
-                    value={settings.geminiApiKey}
-                    onChange={(e) =>
-                      onUpdateSettings({ geminiApiKey: e.target.value })
-                    }
                     placeholder="貼上 Gemini API Key..."
-                    className="w-full pl-3 pr-9 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] font-mono-num text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)]"
+                    className="font-mono-num"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowKey((s) => !s)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
-                  >
-                    {showKey ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </label>
+                  <InputGroup.Suffix>
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={showKey ? '隱藏 API Key' : '顯示 API Key'}
+                      onPress={() => setShowKey((s) => !s)}
+                    >
+                      {showKey ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </InputGroup.Suffix>
+                </InputGroup>
+              </TextField>
             </div>
           )}
         </article>
@@ -568,13 +566,9 @@ export const TemplatesAndSettingsView: React.FC<
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onExportJson}
-              className="px-4 py-2 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-            >
+            <Button variant="primary" onPress={onExportJson}>
               匯出 JSON 備份
-            </button>
+            </Button>
 
             <input
               ref={importRef}
@@ -583,17 +577,16 @@ export const TemplatesAndSettingsView: React.FC<
               onChange={handleFileImport}
               className="hidden"
             />
-            <button
-              type="button"
-              onClick={() => importRef.current?.click()}
-              className="px-4 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink)] hover:border-[var(--ink)] transition-colors cursor-pointer"
+            <Button
+              variant="secondary"
+              onPress={() => importRef.current?.click()}
             >
               匯入 JSON
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => {
+            <Button
+              variant="danger-soft"
+              onPress={() => {
                 setConfirmState({
                   title: '清空所有豆單與沖煮紀錄',
                   message:
@@ -606,14 +599,13 @@ export const TemplatesAndSettingsView: React.FC<
                   },
                 });
               }}
-              className="px-3.5 py-2 border border-[var(--outline-strong)] text-sm font-medium text-[var(--error)] hover:border-[var(--error)] transition-colors cursor-pointer"
             >
               清空資料
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => {
+            <Button
+              variant="outline"
+              onPress={() => {
                 setConfirmState({
                   title: '還原內建範例資料',
                   message: '要還原內建範例豆單與沖煮資料嗎？目前的紀錄將會被覆蓋。',
@@ -625,16 +617,20 @@ export const TemplatesAndSettingsView: React.FC<
                   },
                 });
               }}
-              className="px-3.5 py-2 border border-[var(--outline-strong)] text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               還原範例
-            </button>
+            </Button>
           </div>
 
           {importStatus && (
-            <p className="font-mono-num text-sm text-[var(--success)]">
-              {importStatus}
-            </p>
+            <Alert status={importStatus.includes('成功') ? 'success' : 'danger'}>
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description className="text-xs font-mono-num">
+                  {importStatus}
+                </Alert.Description>
+              </Alert.Content>
+            </Alert>
           )}
         </article>
       </section>

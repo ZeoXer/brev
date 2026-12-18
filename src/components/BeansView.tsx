@@ -6,11 +6,21 @@ import {
   Edit3,
   MoreHorizontal,
   Plus,
-  Search,
   Star,
   Trash2,
   X,
 } from 'lucide-react';
+import {
+  Button,
+  Chip,
+  Dropdown,
+  Label,
+  Modal,
+  ProgressBar,
+  SearchField,
+  Separator,
+  Tabs,
+} from '@heroui/react';
 import { BrewLog, CoffeeBean, RoastLevel } from '../types/coffee';
 import {
   formatDaysSinceRoast,
@@ -157,7 +167,6 @@ export const BeansView: React.FC<BeansViewProps> = ({
   const [selectedBeanId, setSelectedBeanId] = useState<string | null>(null);
   const [selectedBrewId, setSelectedBrewId] = useState<string>('');
   const [detailSubTab, setDetailSubTab] = useState<'flavor' | 'steps'>('flavor');
-  const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const [confirmState, setConfirmState] = useState<{
     title: string;
     message: string;
@@ -210,7 +219,6 @@ export const BeansView: React.FC<BeansViewProps> = ({
   const openBeanDetail = (bean: CoffeeBean) => {
     setSelectedBeanId(bean.id);
     setDetailSubTab('flavor');
-    setIsActionMenuOpen(false);
     const latest = brews
       .filter((br) => br.beanId === bean.id)
       .sort(
@@ -240,14 +248,14 @@ export const BeansView: React.FC<BeansViewProps> = ({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onAddBean}
-            className="hidden md:inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] border border-[var(--primary)] text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity transition-transform cursor-pointer"
+          <Button
+            variant="primary"
+            onPress={onAddBean}
+            className="hidden md:inline-flex"
           >
             <Plus className="w-4 h-4" strokeWidth={2} />
             <span>新增咖啡豆</span>
-          </button>
+          </Button>
         </div>
 
         {/* Inverted Ink Band: Real Cellar Telemetry (Editorial Signature) */}
@@ -289,52 +297,39 @@ export const BeansView: React.FC<BeansViewProps> = ({
 
         {/* Filter & Search Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div
-            role="tablist"
-            aria-label="豆單狀態篩選"
-            className="inline-flex border border-[var(--outline-strong)] bg-[var(--surface-pure)] self-start"
+          <Tabs
+            selectedKey={filter}
+            onSelectionChange={(key) =>
+              setFilter(String(key) as 'active' | 'archived')
+            }
+            className="self-start"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={filter === 'active'}
-              onClick={() => setFilter('active')}
-              className={`px-5 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                filter === 'active'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              進行中
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={filter === 'archived'}
-              onClick={() => setFilter('archived')}
-              className={`px-5 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                filter === 'archived'
-                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              已喝完
-            </button>
-          </div>
+            <Tabs.ListContainer>
+              <Tabs.List aria-label="豆單狀態篩選">
+                <Tabs.Tab id="active" className="whitespace-nowrap">
+                  進行中
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                <Tabs.Tab id="archived" className="whitespace-nowrap">
+                  已喝完
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
 
-          <div className="relative w-full sm:w-80">
-            <Search
-              className="w-4 h-4 text-[var(--stone)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              strokeWidth={1.6}
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜尋豆名、烘焙商或風味..."
-              className="w-full pl-10 pr-3.5 py-2 bg-[var(--surface-pure)] border border-[var(--outline-strong)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-            />
-          </div>
+          <SearchField
+            aria-label="搜尋咖啡豆"
+            value={search}
+            onChange={setSearch}
+            className="w-full sm:w-80"
+          >
+            <SearchField.Group>
+              <SearchField.SearchIcon />
+              <SearchField.Input placeholder="搜尋豆名、烘焙商或風味..." />
+              <SearchField.ClearButton />
+            </SearchField.Group>
+          </SearchField>
         </div>
       </header>
 
@@ -348,14 +343,10 @@ export const BeansView: React.FC<BeansViewProps> = ({
               : '尚無已喝完的豆子紀錄。'}
           </p>
           {filter === 'active' && (
-            <button
-              type="button"
-              onClick={onAddBean}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[var(--primary)] text-[var(--on-primary)] text-sm font-semibold cursor-pointer"
-            >
+            <Button variant="primary" onPress={onAddBean}>
               <Plus className="w-4 h-4" />
               新增咖啡豆
-            </button>
+            </Button>
           )}
         </div>
       ) : (
@@ -416,7 +407,7 @@ export const BeansView: React.FC<BeansViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Remaining Weight (Square editorial bar) */}
+                  {/* Remaining Weight (HeroUI ProgressBar) */}
                   <div className="w-full max-w-[168px] flex flex-col items-end gap-1.5">
                     <span className="font-mono-num text-sm font-medium text-[var(--ink)]">
                       {bean.remainingGrams}g{' '}
@@ -424,31 +415,36 @@ export const BeansView: React.FC<BeansViewProps> = ({
                         / {bean.weightGrams}g
                       </span>
                     </span>
-                    <div className="w-full h-2 bg-[var(--outline)] overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--primary)]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    <ProgressBar
+                      aria-label={`${bean.name} 剩餘豆量`}
+                      value={pct}
+                      color="accent"
+                      size="sm"
+                      className="w-full"
+                    >
+                      <ProgressBar.Track>
+                        <ProgressBar.Fill />
+                      </ProgressBar.Track>
+                    </ProgressBar>
                   </div>
 
                   {/* Action */}
                   {!bean.archived && bean.remainingGrams > 0 ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onBrewBean(bean.id);
-                      }}
-                      className="group/brew inline-flex items-center justify-center gap-2 px-4 py-2 bg-[var(--primary)] text-[var(--on-primary)] border border-[var(--primary)] text-sm font-semibold hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-transform duration-150 cursor-pointer"
-                    >
-                      <GooseneckKettleIcon className="w-4 h-4 transition-transform duration-150 group-hover/brew:-rotate-12" />
-                      <span>沖這支</span>
-                    </button>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        onPress={() => onBrewBean(bean.id)}
+                        className="group/brew"
+                      >
+                        <GooseneckKettleIcon className="w-4 h-4 transition-transform duration-150 group-hover/brew:-rotate-12" />
+                        <span>沖這支</span>
+                      </Button>
+                    </div>
                   ) : (
-                    <span className="px-2.5 py-1 border border-[var(--outline)] text-xs font-medium text-[var(--ink-muted)]">
+                    <Chip size="sm" variant="soft">
                       已喝完
-                    </span>
+                    </Chip>
                   )}
                 </div>
               </article>
@@ -457,126 +453,103 @@ export const BeansView: React.FC<BeansViewProps> = ({
         </div>
       )}
 
-      {/* Bean Detail Modal */}
-      {selectedBean && (
-        <div
-          onClick={() => {
-            setIsActionMenuOpen(false);
-            setSelectedBeanId(null);
-          }}
-          className="modal-backdrop-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--backdrop)] backdrop-blur-[1px] p-0 sm:p-4"
-        >
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isActionMenuOpen) setIsActionMenuOpen(false);
-            }}
-            className="modal-sheet-up w-full max-w-3xl max-h-[90vh] flex flex-col bg-[var(--surface-pure)] border-t-4 border-t-[var(--ink)] border-x border-b border-[var(--outline-strong)] text-[var(--ink)] overflow-hidden"
-          >
-            {/* Modal Header: Single-line bean title + compact More (⋯) & Close (×) */}
-            <header className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[var(--outline)] bg-[var(--surface-pure)] shrink-0">
-              <div className="min-w-0 flex-1">
-                <p className="font-mono-num text-xs font-medium text-[var(--ink-muted)] truncate">
-                  {selectedBean.roaster}
-                </p>
-                <h2 className="text-lg sm:text-2xl font-extrabold text-[var(--ink)] truncate leading-snug">
-                  {selectedBean.name}
-                </h2>
-              </div>
-              <div className="relative flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsActionMenuOpen((prev) => !prev);
-                  }}
-                  aria-label="更多操作"
-                  aria-expanded={isActionMenuOpen}
-                  className={`w-9 h-9 inline-flex items-center justify-center border transition-colors cursor-pointer ${
-                    isActionMenuOpen
-                      ? 'border-[var(--ink)] bg-[var(--surface-low)] text-[var(--ink)]'
-                      : 'border-[var(--outline)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--outline-strong)]'
-                  }`}
-                >
-                  <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
-                </button>
-
-                {isActionMenuOpen && (
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute right-10 top-11 z-20 w-40 bg-[var(--surface-pure)] border border-[var(--ink)] border-t-2 border-t-[var(--accent)] py-1 flex flex-col"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const target = selectedBean;
-                        setIsActionMenuOpen(false);
-                        setSelectedBeanId(null);
-                        onEditBean(target);
-                      }}
-                      className="w-full px-3.5 py-2.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-low)] flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <Edit3 className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
-                      <span>編輯豆子</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsActionMenuOpen(false);
-                        onToggleArchive(selectedBean);
-                      }}
-                      className="w-full px-3.5 py-2.5 text-left text-sm text-[var(--ink)] hover:bg-[var(--surface-low)] flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      {selectedBean.archived ? (
-                        <ArchiveRestore className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
-                      ) : (
-                        <Archive className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
-                      )}
-                      <span>
-                        {selectedBean.archived ? '移回進行中' : '標記已喝完'}
-                      </span>
-                    </button>
-                    <div className="my-1 border-t border-[var(--outline)]" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const id = selectedBean.id;
-                        const name = selectedBean.name;
-                        setIsActionMenuOpen(false);
-                        setConfirmState({
-                          title: '刪除咖啡豆',
-                          message: `確定要刪除「${name}」嗎？此動作無法復原。`,
-                          confirmLabel: '確定刪除',
-                          onConfirm: () => {
-                            onDeleteBean(id);
-                            setSelectedBeanId(null);
-                            setConfirmState(null);
-                          },
-                        });
-                      }}
-                      className="w-full px-3.5 py-2.5 text-left text-sm text-[var(--error)] hover:bg-[var(--surface-low)] flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" strokeWidth={1.6} />
-                      <span>刪除豆子</span>
-                    </button>
+      {/* Bean Detail Modal (HeroUI Modal + Dropdown) */}
+      <Modal.Backdrop
+        isOpen={Boolean(selectedBean)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setSelectedBeanId(null);
+        }}
+      >
+        <Modal.Container size="lg" scroll="inside">
+          <Modal.Dialog className="sm:max-w-3xl max-h-[90vh]">
+            {selectedBean && (
+              <>
+                <Modal.Header>
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono-num text-xs font-medium text-[var(--ink-muted)] truncate">
+                        {selectedBean.roaster}
+                      </p>
+                      <Modal.Heading className="text-lg sm:text-2xl font-extrabold truncate leading-snug">
+                        {selectedBean.name}
+                      </Modal.Heading>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Dropdown>
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant="secondary"
+                          aria-label="更多操作"
+                          className="w-8 h-8 min-w-8 rounded-full shrink-0"
+                        >
+                          <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
+                        </Button>
+                        <Dropdown.Popover>
+                          <Dropdown.Menu
+                            onAction={(key) => {
+                              if (key === 'edit') {
+                                const target = selectedBean;
+                                setSelectedBeanId(null);
+                                onEditBean(target);
+                              } else if (key === 'archive') {
+                                onToggleArchive(selectedBean);
+                              } else if (key === 'delete') {
+                                const id = selectedBean.id;
+                                const name = selectedBean.name;
+                                setConfirmState({
+                                  title: '刪除咖啡豆',
+                                  message: `確定要刪除「${name}」嗎？此動作無法復原。`,
+                                  confirmLabel: '確定刪除',
+                                  onConfirm: () => {
+                                    onDeleteBean(id);
+                                    setSelectedBeanId(null);
+                                    setConfirmState(null);
+                                  },
+                                });
+                              }
+                            }}
+                          >
+                            <Dropdown.Item id="edit" textValue="編輯豆子">
+                              <Edit3 className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
+                              <Label>編輯豆子</Label>
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                              id="archive"
+                              textValue={selectedBean.archived ? '移回進行中' : '標記已喝完'}
+                            >
+                              {selectedBean.archived ? (
+                                <ArchiveRestore className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
+                              ) : (
+                                <Archive className="w-4 h-4 text-[var(--ink-muted)]" strokeWidth={1.6} />
+                              )}
+                              <Label>
+                                {selectedBean.archived ? '移回進行中' : '標記已喝完'}
+                              </Label>
+                            </Dropdown.Item>
+                            <Separator />
+                            <Dropdown.Item id="delete" textValue="刪除豆子" variant="danger">
+                              <Trash2 className="w-4 h-4" strokeWidth={1.6} />
+                              <Label>刪除豆子</Label>
+                            </Dropdown.Item>
+                          </Dropdown.Menu>
+                        </Dropdown.Popover>
+                      </Dropdown>
+                      <Button
+                        isIconOnly
+                        size="sm"
+                        variant="secondary"
+                        aria-label="關閉詳情"
+                        onPress={() => setSelectedBeanId(null)}
+                        className="w-8 h-8 min-w-8 rounded-full shrink-0"
+                      >
+                        <X className="w-4 h-4" strokeWidth={1.75} />
+                      </Button>
+                    </div>
                   </div>
-                )}
+                </Modal.Header>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsActionMenuOpen(false);
-                    setSelectedBeanId(null);
-                  }}
-                  className="w-9 h-9 inline-flex items-center justify-center border border-[var(--outline)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--outline-strong)] transition-colors cursor-pointer"
-                  aria-label="關閉詳情"
-                >
-                  <X className="w-4 h-4" strokeWidth={1.6} />
-                </button>
-              </div>
-            </header>
-
-            <div className="overflow-y-auto px-6 py-6 flex flex-col gap-6">
+                <Modal.Body className="flex flex-col gap-6 px-2 pt-2">
               {/* 2x2 Metadata Well (Unboxed) */}
               <section className="editorial-well grid grid-cols-2 gap-x-6 gap-y-4 p-4">
                 <div className="flex flex-col gap-1">
@@ -621,18 +594,18 @@ export const BeansView: React.FC<BeansViewProps> = ({
                     這支豆子還沒有沖煮紀錄。
                   </p>
                   {!selectedBean.archived && selectedBean.remainingGrams > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onPress={() => {
                         const id = selectedBean.id;
                         setSelectedBeanId(null);
                         onBrewBean(id);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--primary)] text-[var(--on-primary)] text-xs font-medium cursor-pointer"
                     >
                       <GooseneckKettleIcon className="w-4 h-4" />
                       沖這支
-                    </button>
+                    </Button>
                   )}
                 </div>
               ) : (
@@ -671,31 +644,27 @@ export const BeansView: React.FC<BeansViewProps> = ({
                             </span>
                           </div>
 
-                          {/* 2-Tab Switch */}
-                          <div className="inline-flex p-0.5 border border-[var(--outline-strong)] bg-[var(--surface-low)] shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setDetailSubTab('flavor')}
-                              className={`px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                                detailSubTab === 'flavor'
-                                  ? 'bg-[var(--surface-pure)] text-[var(--ink)] border-[var(--outline-strong)]'
-                                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                              }`}
-                            >
-                              風味與評價
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDetailSubTab('steps')}
-                              className={`px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                                detailSubTab === 'steps'
-                                  ? 'bg-[var(--surface-pure)] text-[var(--ink)] border-[var(--outline-strong)]'
-                                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                              }`}
-                            >
-                              分段注水 ({activeBrew.steps.length})
-                            </button>
-                          </div>
+                          {/* 2-Tab Switch (HeroUI Tabs) */}
+                          <Tabs
+                            selectedKey={detailSubTab}
+                            onSelectionChange={(key) =>
+                              setDetailSubTab(String(key) as 'flavor' | 'steps')
+                            }
+                            className="shrink-0"
+                          >
+                            <Tabs.ListContainer>
+                              <Tabs.List aria-label="檢視切換">
+                                <Tabs.Tab id="flavor" className="whitespace-nowrap">
+                                  風味與評價
+                                  <Tabs.Indicator />
+                                </Tabs.Tab>
+                                <Tabs.Tab id="steps" className="whitespace-nowrap">
+                                  分段注水 ({activeBrew.steps.length})
+                                  <Tabs.Indicator />
+                                </Tabs.Tab>
+                              </Tabs.List>
+                            </Tabs.ListContainer>
+                          </Tabs>
                         </div>
 
                         {/* Row 2: Clean Structured Brew Metadata */}
@@ -827,9 +796,10 @@ export const BeansView: React.FC<BeansViewProps> = ({
                       </div>
 
                       <div className="flex justify-end pt-2 border-t border-[var(--outline)]">
-                        <button
-                          type="button"
-                          onClick={() => {
+                        <Button
+                          size="sm"
+                          variant="danger-soft"
+                          onPress={() => {
                             const id = activeBrew.id;
                             setConfirmState({
                               title: '刪除沖煮紀錄',
@@ -841,11 +811,10 @@ export const BeansView: React.FC<BeansViewProps> = ({
                               },
                             });
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--error)] transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           刪除此筆紀錄
-                        </button>
+                        </Button>
                       </div>
                     </section>
                   )}
@@ -857,18 +826,18 @@ export const BeansView: React.FC<BeansViewProps> = ({
                         沖煮紀錄列表（點擊切換檢視）
                       </h3>
                       {!selectedBean.archived && selectedBean.remainingGrams > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onPress={() => {
                             const id = selectedBean.id;
                             setSelectedBeanId(null);
                             onBrewBean(id);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--primary)] text-[var(--on-primary)] text-xs font-medium hover:opacity-90 cursor-pointer"
                         >
                           <GooseneckKettleIcon className="w-3.5 h-3.5" />
                           沖這支
-                        </button>
+                        </Button>
                       )}
                     </div>
 
@@ -979,10 +948,12 @@ export const BeansView: React.FC<BeansViewProps> = ({
                   </section>
                 </>
               )}
-            </div>
-          </div>
-        </div>
-      )}
+                </Modal.Body>
+              </>
+            )}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
 
       <EditorialConfirmDialog
         open={Boolean(confirmState)}

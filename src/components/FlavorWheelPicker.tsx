@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import { Button, SearchField } from '@heroui/react';
 import { FLAVOR_WHEEL, findFlavorCategory } from '../data/flavorWheel';
 
 interface FlavorWheelPickerProps {
@@ -133,36 +134,31 @@ export const FlavorWheelPicker: React.FC<FlavorWheelPickerProps> = ({
         )}
       </div>
 
-      {/* Search / Custom input */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search
-            className="w-4 h-4 text-[var(--stone)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            strokeWidth={1.5}
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                addCustomFlavor();
-              }
-            }}
-            placeholder="搜尋風味（如：白桃、茉莉花）或輸入自訂標籤..."
-            className="w-full pl-9 pr-3 py-2 bg-[var(--surface)] border border-[var(--outline-strong)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink)] transition-colors"
-          />
-        </div>
+      {/* Search / Custom input (HeroUI SearchField + Button) */}
+      <div className="flex items-center gap-2">
+        <SearchField
+          aria-label="搜尋風味或輸入自訂標籤"
+          value={query}
+          onChange={setQuery}
+          onSubmit={addCustomFlavor}
+          className="flex-1"
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input placeholder="搜尋風味（如：白桃、茉莉花）或輸入自訂標籤..." />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
         {query.trim() && (
-          <button
-            type="button"
-            onClick={addCustomFlavor}
-            className="inline-flex items-center gap-1 px-3 py-2 bg-[var(--primary)] text-[var(--on-primary)] text-xs font-medium hover:opacity-90 transition shrink-0 cursor-pointer"
+          <Button
+            size="sm"
+            variant="primary"
+            onPress={addCustomFlavor}
+            className="shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             新增
-          </button>
+          </Button>
         )}
       </div>
 
